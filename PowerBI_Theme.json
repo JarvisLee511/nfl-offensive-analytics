@@ -1,0 +1,25 @@
+﻿{
+  "name": "NFL Analytics — Navy/Red",
+  "dataColors": ["#0B2545","#C8102E","#1B998B","#E8A33D","#13315C","#5BC0BE","#9A031E","#5E6472"],
+  "background": "#FFFFFF",
+  "foreground": "#1A1A1A",
+  "tableAccent": "#C8102E",
+  "maximumFontSize": 16,
+  "textClasses": {
+    "title":    { "fontFace": "Segoe UI Semibold", "fontSize": 14, "color": "#0B2545" },
+    "header":   { "fontFace": "Segoe UI Semibold", "fontSize": 12, "color": "#0B2545" },
+    "label":    { "fontFace": "Segoe UI", "fontSize": 10, "color": "#1A1A1A" },
+    "callout":  { "fontFace": "Segoe UI Semibold", "fontSize": 26, "color": "#0B2545" }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [{ "show": true, "color": { "solid": { "color": "#FFFFFF" } }, "transparency": 0 }],
+        "border":     [{ "show": true, "color": { "solid": { "color": "#E6EAF0" } }, "radius": 10 }],
+        "dropShadow": [{ "show": true, "color": { "solid": { "color": "#0B2545" } }, "transparency": 90, "position": "Outer" }],
+        "title":      [{ "show": true, "fontColor": { "solid": { "color": "#0B2545" } }, "alignment": "left", "fontSize": 14, "fontFamily": "Segoe UI Semibold" }]
+      }
+    },
+    "page": { "*": { "background": [{ "color": { "solid": { "color": "#F4F6F9" } }, "transparency": 0 }] } }
+  }
+}

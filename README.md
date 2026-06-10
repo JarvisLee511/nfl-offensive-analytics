@@ -1,0 +1,103 @@
+# NFL Offensive Performance Analytics (2021–2024)
+
+**Four seasons of NFL offense turned into an interactive dashboard that separates volume from efficiency.**
+
+> Author: Che-Wei Lee · MS in Data Analytics Engineering, Northeastern University
+
+This project pulls four seasons of NFL player data from **nflverse**, aggregates weekly box scores to the season-player level, engineers efficiency metrics (EPA, catch %, completion %, yards-per-carry), and ships the results as both an **interactive Plotly dashboard** and a redesigned **Power BI dashboard**. The core idea: the players who pile up the most *yards* are often not the most *efficient* — so every volume chart is paired with an efficiency chart.
+
+**Scope:** 2021–2024 regular seasons · ~22,600 player-week records → **2,345 season-player rows** · 600+ players · 32 teams.
+
+---
+
+## Dashboards
+
+### Interactive Plotly dashboard
+Open **`NFL_Dashboard.html`** in any browser (self-contained, no server needed), or regenerate it with `python dashboard_interactive.py`.
+
+![Plotly dashboard preview](images/plotly_dashboard_preview.png)
+
+### Power BI dashboard
+A portfolio-grade redesign of the original course dashboard — explicit DAX measures, a custom navy/red theme, KPI cards, Top-N leaders, efficiency scatters, and season/position slicers. Template: **`NFL_Offensive_Dashboard.pbit`** (build steps in `PowerBI_Redesign_Spec.md`).
+
+![Power BI dashboard](images/powerbi_dashboard.png)
+
+---
+
+## Key Findings
+
+**2024 leaders**
+
+| Category | Leader | Team | Value |
+|---|---|---|---|
+| Passing yards | Joe Burrow | CIN | 4,918 |
+| Rushing yards | Saquon Barkley | PHI | 2,005 |
+| Receiving yards | Ja'Marr Chase | CIN | 1,708 |
+| Passing EPA (≥200 att) | Lamar Jackson | BAL | 174.2 |
+| Receiving EPA (≥50 tgt) | Amon-Ra St. Brown | DET | 96.4 |
+
+1. **Volume vs. efficiency diverge.** The raw-yardage leaders are not the EPA leaders — Lamar Jackson led passing EPA by rewarding down-and-distance value over total yards.
+2. **Elite dual-threat backs.** Saquon Barkley reached a 2,000-yard rushing season (2,005), one of only a handful in NFL history.
+3. **Target share drives receiving production**, but efficiency metrics (EPA, catch %) separate truly valuable receivers from high-volume ones.
+4. **The league is pass-first.** League-wide passing yards run ~2× rushing yards and stay stable across 2021–2024.
+
+Full notes: [`FINDINGS.md`](FINDINGS.md).
+
+---
+
+## Repository Structure
+
+```
+nfl-offensive-analytics/
+├── README.md                        ← this file
+├── NFL_Offensive_Analytics.ipynb    ← main analysis notebook (clean → aggregate → metrics)
+├── dashboard.py                     ← builds the static multi-chart HTML dashboard
+├── dashboard_interactive.py         ← builds the interactive Plotly dashboard
+├── NFL_Dashboard.html               ← exported interactive dashboard (open in a browser)
+├── NFL_Offensive_Dashboard.pbit     ← Power BI template
+├── PowerBI_Theme.json               ← custom Power BI theme
+├── PowerBI_Redesign_Spec.md         ← step-by-step Power BI build spec
+├── FINDINGS.md                      ← key findings & interview talking points
+├── data/                            ← nflverse data (weekly + season-player aggregates)
+└── images/                          ← dashboard screenshots
+```
+
+### Data dictionary (`data/`)
+
+| File | Description |
+|---|---|
+| `player_stats_2021.csv` … `player_stats_2024.csv` | Per-season weekly player box scores (nflverse) |
+| `player_stats_2021_2024.csv` | All four seasons of weekly records combined (~22.6K rows) |
+| `season_player_offense.csv` | Season-player aggregates with engineered metrics (2,345 rows) — the main analysis table |
+
+---
+
+## How to Run
+
+**Requirements:** Python 3.x with `pandas` and `plotly`.
+
+```bash
+pip install pandas plotly
+python dashboard_interactive.py   # regenerates NFL_Dashboard.html
+```
+
+The scripts read `season_player_offense.csv` / `player_stats_2021_2024.csv` from `data/`. The Power BI dashboard is built from `data/season_player_offense.csv` following `PowerBI_Redesign_Spec.md`.
+
+---
+
+## Method & Notes
+
+- **Source:** [nflverse](https://github.com/nflverse) public play-by-play / player-stats releases.
+- **Aggregation:** weekly box scores rolled up to season totals, keeping additive advanced metrics (EPA) correct and recomputing rate stats (catch %, completion %, YPC, YPA) from totals.
+- **Metric pairing:** every volume visual is deliberately paired with an efficiency visual so the dashboard answers two distinct questions — *who produced the most* and *who was most efficient*.
+- **Limitations:** regular season only; offensive skill positions (QB/RB/WR/TE); EPA leaders are filtered by minimum attempts/targets to avoid small-sample noise.
+
+---
+
+## Tools
+
+| Stage | Tools |
+|---|---|
+| Data | nflverse |
+| Processing | Python, pandas |
+| Visualization | Plotly (interactive HTML), Power BI |
