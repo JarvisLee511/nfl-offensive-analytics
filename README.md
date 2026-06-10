@@ -1,12 +1,19 @@
 # NFL Offensive Performance Analytics (2021–2024)
 
-**Four seasons of NFL offense turned into an interactive dashboard that separates volume from efficiency.**
+> Four seasons of NFL offense turned into interactive Plotly + Power BI dashboards that separate volume from efficiency.
 
-> Author: Che-Wei Lee · MS in Data Analytics Engineering, Northeastern University
+`Python` · `pandas` · `Plotly` · `Power BI` · sports analytics · data aggregation
 
-This project pulls four seasons of NFL player data from **nflverse**, aggregates weekly box scores to the season-player level, engineers efficiency metrics (EPA, catch %, completion %, yards-per-carry), and ships the results as both an **interactive Plotly dashboard** and a redesigned **Power BI dashboard**. The core idea: the players who pile up the most *yards* are often not the most *efficient* — so every volume chart is paired with an efficiency chart.
+**Che-Wei Lee** — M.S. in Data Analytics Engineering, Northeastern University
 
-**Scope:** 2021–2024 regular seasons · ~22,600 player-week records → **2,345 season-player rows** · 600+ players · 32 teams.
+## Highlights
+
+- Pulled **~22,600 player-week records** (2021–2024) from **nflverse** and rolled them up to **2,345 season-player rows** — 600+ players, 32 teams.
+- Engineered **efficiency metrics (EPA, catch %, completion %)** showing the top "yardage" players are often *not* the most efficient.
+- Built **two dashboards** — an interactive **Plotly** version and a redesigned, portfolio-grade **Power BI** version.
+- Deliberately **paired every volume chart with an efficiency chart**, so the dashboard answers two questions: *who produced the most* and *who was most efficient*.
+
+**Scope:** 2021–2024 regular seasons · ~22,600 player-week records → 2,345 season-player rows · 600+ players · 32 teams.
 
 ---
 
