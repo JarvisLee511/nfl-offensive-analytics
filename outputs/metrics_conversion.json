@@ -1,0 +1,83 @@
+{
+  "validation": {
+    "n": 7927,
+    "log_loss": 0.6103889835084918,
+    "brier": 0.21185583761616236,
+    "auc": 0.7052776470052791,
+    "mean_pred": 0.41990754800469005,
+    "observed": 0.4103696228081241,
+    "calibration_gap_pp": -0.9537925196565933
+  },
+  "test": {
+    "n": 7581,
+    "log_loss": 0.6137811099502933,
+    "brier": 0.2137802457612744,
+    "auc": 0.7015917099406528,
+    "mean_pred": 0.4217909608781969,
+    "observed": 0.42210790133227805,
+    "calibration_gap_pp": 0.031694045408114935
+  },
+  "train": {
+    "n": 58126,
+    "log_loss": 0.6174492150241089,
+    "brier": 0.21507443487131456,
+    "auc": 0.6952529482786318,
+    "mean_pred": 0.4151154874030211,
+    "observed": 0.41509823486907754,
+    "calibration_gap_pp": -0.0017252533943579174
+  },
+  "chosen_form": "logistic regression on cubic B-spline bases of ydstogo and yardline_100, plus down4 and goal_to_go indicators",
+  "features": [
+    "ydstogo",
+    "yardline_100",
+    "down4",
+    "goal_to_go"
+  ],
+  "fit_seasons": [
+    2015,
+    2022
+  ],
+  "down4_effect": {
+    "logit_coef": 0.014,
+    "average_marginal_effect_pp": 0.31,
+    "raw_unadjusted_gap_pp": 12.22,
+    "inference": {
+      "logit_coef": 0.0154,
+      "std_error": 0.0336,
+      "p_value": 0.6477,
+      "odds_ratio": 1.0155,
+      "odds_ratio_ci95": [
+        0.9508,
+        1.0846
+      ]
+    }
+  },
+  "goal_to_go_inference": {
+    "logit_coef": -0.1377,
+    "std_error": 0.0668,
+    "p_value": 0.03945,
+    "odds_ratio": 0.8714,
+    "odds_ratio_ci95": [
+      0.7644,
+      0.9934
+    ]
+  },
+  "model_selection_val_2023": {
+    "base rate (no features)": 0.67704,
+    "logit, linear in ydstogo": 0.61264,
+    "spline logit + down": 0.6104,
+    "spline logit + down + goal_to_go  [CHOSEN]": 0.61039,
+    "spline logit + down x ydstogo basis": 0.61091,
+    "gradient boosting": 0.61082,
+    "gradient boosting + score/clock (ablation)": 0.60974
+  },
+  "model_selection_rolling_origin": {
+    "base rate (no features)": 0.68122,
+    "logit, linear in ydstogo": 0.62065,
+    "spline logit + down": 0.61845,
+    "spline logit + down + goal_to_go  [CHOSEN]": 0.61841,
+    "spline logit + down x ydstogo basis": 0.61821,
+    "gradient boosting": 0.6185,
+    "gradient boosting + score/clock (ablation)": 0.61798
+  }
+}

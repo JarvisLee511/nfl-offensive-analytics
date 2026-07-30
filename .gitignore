@@ -12,3 +12,14 @@ desktop.ini
 
 # Superseded by docs/index.html (built by dashboard_interactive.py)
 NFL_Dashboard.html
+
+# Raw play-by-play: ~19 MB per season, 10 seasons. Regenerate with
+#   python -m src.data
+# The derived tables in data/*.parquet ARE committed (3.8 MB total) so the models
+# can be retrained without the 190 MB download.
+data/raw/
+
+# Fitted models are build artifacts
+outputs/*.joblib
+__pycache__/
+.pytest_cache/

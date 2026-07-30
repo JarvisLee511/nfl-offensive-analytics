@@ -1,0 +1,12 @@
+candidate,grouped_cv_log_loss,grouped_cv_brier,val_2023_log_loss,val_2023_brier
+always 0.5,0.69315,0.25,0.69315,0.25
+home field only (constant),0.68985,0.24835,0.68751,0.24719
+"logit, additive in raw state",0.493,0.16523,0.48368,0.16125
+"logit, additive in engineered features",0.48371,0.16315,0.47607,0.15954
+"logit, splines + time x score tensor",0.4853,0.16314,0.47748,0.15969
+"gradient boosting, raw state only",0.48463,0.16299,0.47588,0.15941
+"gradient boosting, engineered, unconstrained",0.48323,0.16286,0.4754,0.15945
+"gradient boosting, engineered, monotone  [CHOSEN]",0.48316,0.16281,0.47503,0.1593
+  ablation: score capped at 14,0.48441,0.16296,0.47748,0.15942
+  ablation: 16 leaves,0.48457,0.1631,0.476,0.15969
+  ablation: bagged over 10 game bootstraps,0.48243,0.16259,0.47482,0.15923

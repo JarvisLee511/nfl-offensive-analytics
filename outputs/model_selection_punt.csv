@@ -1,0 +1,8 @@
+variant,n,MAE_yards,RMSE_yards,CRPS,mean_bias_yards,predicted_sd,residual_sd,sd_ratio_resid_over_pred,coverage_50,coverage_80,coverage_90,p_on_20_from_the_50,mean_from_opp_35,mean_from_opp_20
+"min_weight 150, atom, net translation",2215,7.008,9.54,4.9971,0.609,10.013,9.521,0.951,0.559,0.842,0.92,0.1563,88.1,80.5
+"min_weight 250, atom, net translation  [CHOSEN]",2215,7.007,9.538,4.9964,0.608,10.011,9.518,0.951,0.559,0.841,0.92,0.1563,87.9,80.3
+"min_weight 600, atom, net translation",2215,7.004,9.535,4.9954,0.616,10.017,9.515,0.95,0.56,0.842,0.92,0.1563,87.4,80.2
+"min_weight 1200, atom, net translation",2215,7.006,9.537,4.9991,0.652,10.033,9.515,0.948,0.564,0.842,0.918,0.1739,86.2,80.2
+no atom (touchback translated in net yards),2215,7.008,9.54,4.9987,0.607,10.011,9.52,0.951,0.557,0.841,0.921,0.0747,88.6,81.4
+no translation (pool landing spots directly),2215,6.999,9.537,4.9961,0.526,10.066,9.523,0.946,0.56,0.842,0.926,0.1451,89.0,88.2
+neither,2215,6.999,9.537,4.9961,0.526,10.066,9.523,0.946,0.56,0.842,0.926,0.1451,89.0,88.2

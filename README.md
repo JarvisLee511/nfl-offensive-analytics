@@ -1,28 +1,90 @@
-# NFL Offensive Performance Analytics (2021–2024)
+# NFL Fourth-Down Decisions
 
-> Four seasons of NFL offense turned into interactive Plotly + Power BI dashboards that separate volume from efficiency.
+> A win-probability model for every fourth down in the NFL, and what it says coaches are still
+> getting wrong. Plus the volume-versus-efficiency dashboard the project started as.
 
-**🌐 Live dashboard: <https://jarvislee511.github.io/nfl-offensive-analytics/>**
+**🌐 Live: <https://jarvislee511.github.io/nfl-offensive-analytics/>** — report and interactive
+decision calculator · **[dashboard](https://jarvislee511.github.io/nfl-offensive-analytics/dashboard.html)**
 
-`Python` · `pandas` · `Plotly` · `Power BI` · sports analytics · data aggregation
+`Python` · `pandas` · `scikit-learn` · `Plotly` · `Power BI` · decision analysis · win probability
 
 **Che-Wei Lee** — M.S. in Data Analytics Engineering, Northeastern University
 
-## Highlights
+## The finding
 
-- Pulled **22,579 player-week records** (2021–2024) from **nflverse**, kept the **21,588 regular-season** rows, and rolled them up to **2,345 season-player rows** — 600+ players, 32 teams.
-- Engineered **efficiency metrics (EPA, catch %, completion %)** showing the top "yardage" players are often *not* the most efficient.
-- Built **two dashboards** — an interactive **Plotly** version and a redesigned, portfolio-grade **Power BI** version.
-- Deliberately **paired every volume chart with an efficiency chart**, so the dashboard answers two questions: *who produced the most* and *who was most efficient*.
+Fourth-down aggression rose **61%** between 2015 and 2024 — and then stopped. Almost none of that
+change reached a team's own half. On fourth-and-1 teams go for it **84%** of the time inside the
+opponent's 40 and **39%** from their own 21-40. Same one yard, opposite behaviour.
 
-**Scope:** 2021–2024 regular seasons · 21,588 regular-season player-week records → 2,345 season-player rows · 600+ players · 32 teams.
+Graded against a win-probability model, the model agrees with the coach on **65%** of 15,545
+fourth downs. The disagreements are worth **22 wins a season across the league** (0.69 per team),
+and the single largest pool is **fourth-and-1-or-2 from a team's own 21-40**: 682 decisions where
+coaches go 24% of the time and the model says 88%, worth **2.4 wins a season** on its own.
+
+Two things keep that honest:
+
+- **16% of all decisions are disagreements worth less than one point of win probability** — a coin
+  flip, not a mistake. Only 6% are worth more than three.
+- The field-goal model is known to under-rate long attempts, which biases the engine *toward*
+  going for it. Re-grading with every field goal handed **eight extra points** of make probability —
+  far more than the measured error — still leaves 36% of the kicks coaches took called as go. The
+  conclusion is not an artefact of that bias.
+
+## How it is built
+
+Four models, all fitted here rather than imported. nflverse ships its own win-probability and
+expected-points columns; they are excluded from the fitting on purpose.
+
+| Model | Form | Test season |
+|---|---|---|
+| Conversion `P(convert)` | spline logistic on yards-to-go, field position, down | log loss 0.6138, AUC 0.702 |
+| Field goal `P(make)` | spline logistic on kick distance, recency-weighted, indoor flag | log loss 0.3776 |
+| Punt | kernel-weighted empirical distribution over the opponent's field position | MAE 7.3 yd, CRPS 5.24 |
+| Win probability | monotone gradient boosting, 13 features | log loss 0.4689 vs 0.6915 baseline, AUC 0.845 |
+
+Fitted on 2015–2024, graded on 2021–2024, with a strict season split — nothing is fitted on the
+season it is scored against.
+
+**Third downs are in the conversion sample on purpose.** Coaches choose which fourth downs to go
+for, so fitting on those alone risks learning *conversion rate given a coach liked the look*. The
+raw gap looks like it confirms the worry — fourth-down attempts convert **+12.2 points** more often
+than third-and-the-same-distance — but controlled for field position that effect is
+**+0.31 points, p = 0.65**. The gap was composition. Coach selection is undetectable in the
+conversion rate, which makes pooling third downs free: ten times the sample at no cost.
+
+**Win probability, not expected points.** Expected points is the right unit for most of a game and
+the wrong one exactly where fourth downs are decided: down seven with two minutes left, expected
+points says kick.
+
+## Running it
+
+```bash
+pip install -r requirements-dev.txt
+python -m src.data        # fetch ten seasons of play-by-play, build the derived tables
+python -m src.models.conversion
+python -m src.models.kicking
+python -m src.models.winprob
+python -m src.grade       # score all 15,545 fourth downs
+python -m src.surface     # precompute the calculator's lookup
+python -m src.report      # build docs/index.html
+pytest -q                 # 34 tests
+```
+
+Raw play-by-play (~190 MB) is not committed; the derived tables (3.8 MB) are, so the models can be
+refitted without the download.
+
+There are two implementations of the decision engine: a readable one in `src/decision.py` that
+handles a single state and is covered by tests pinning every sign convention, and a vectorised one
+in `src/grade.py` that makes 15,545 decisions tractable. `tests/test_grade.py` runs real fourth
+downs through both and requires them to agree — a rewrite is exactly where a sign convention
+quietly stops matching.
 
 ---
 
 ## Dashboards
 
 ### Interactive Plotly dashboard
-**[Open it live →](https://jarvislee511.github.io/nfl-offensive-analytics/)** Six linked views with season and position filters. The page is built by `python dashboard_interactive.py`, which writes **`docs/index.html`** (what GitHub Pages serves) — open that file directly for an offline copy.
+**[Open it live →](https://jarvislee511.github.io/nfl-offensive-analytics/dashboard.html)** Six linked views with season and position filters. The page is built by `python dashboard_interactive.py`, which writes **`docs/dashboard.html`** — open that file directly for an offline copy.
 
 ![Plotly dashboard preview](images/plotly_dashboard_preview.png)
 
@@ -62,7 +124,9 @@ nfl-offensive-analytics/
 ├── NFL_Offensive_Analytics.ipynb    ← main analysis notebook (clean → aggregate → metrics)
 ├── dashboard.py                     ← builds the static multi-chart HTML dashboard
 ├── dashboard_interactive.py         ← builds the interactive Plotly dashboard
-├── docs/index.html                  ← the published dashboard (GitHub Pages serves this)
+├── src/                             ← the fourth-down models, engine and report build
+├── docs/index.html                  ← the fourth-down report + calculator
+├── docs/dashboard.html              ← the volume-vs-efficiency dashboard
 ├── NFL_Offensive_Dashboard.pbit     ← Power BI template
 ├── PowerBI_Theme.json               ← custom Power BI theme
 ├── PowerBI_Redesign_Spec.md         ← step-by-step Power BI build spec
@@ -87,7 +151,7 @@ nfl-offensive-analytics/
 
 ```bash
 pip install pandas plotly
-python dashboard_interactive.py   # regenerates docs/index.html
+python dashboard_interactive.py   # regenerates docs/dashboard.html
 ```
 
 The scripts read `season_player_offense.csv` / `player_stats_2021_2024.csv` from `data/` (resolved relative to the repo, so a fresh clone runs as-is). The Power BI dashboard is built from `data/season_player_offense.csv` following `PowerBI_Redesign_Spec.md`.

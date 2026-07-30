@@ -1,0 +1,83 @@
+{
+  "chosen_form": "logistic regression on a 4-knot cubic B-spline basis in kick distance, seasons down-weighted with a 3-season half-life",
+  "features": [
+    "kick_distance"
+  ],
+  "fit_seasons": [
+    2015,
+    2022
+  ],
+  "recency_half_life_seasons": 3.0,
+  "raw_fit_already_monotone": true,
+  "validation": {
+    "n": 1060,
+    "log_loss": 0.34453570579445364,
+    "brier": 0.10697882912266864,
+    "auc": 0.7753887976189598,
+    "mean_pred": 0.8404526007202815,
+    "observed": 0.8594339622641509,
+    "calibration_gap_pp": 1.8981361543869424
+  },
+  "test": {
+    "n": 1115,
+    "log_loss": 0.3775753421287883,
+    "brier": 0.11794979246415076,
+    "auc": 0.7588586572014439,
+    "mean_pred": 0.8274793872953905,
+    "observed": 0.8403587443946189,
+    "calibration_gap_pp": 1.2879357099228383
+  },
+  "train": {
+    "n": 8001,
+    "log_loss": 0.36974671221001554,
+    "brier": 0.11566832310355475,
+    "auc": 0.7685322021518164,
+    "mean_pred": 0.8464515606566881,
+    "observed": 0.8427696537932758,
+    "calibration_gap_pp": -0.36819068634122987
+  },
+  "roof_decision": {
+    "kept": true,
+    "rule": "kept on the weight of the evidence, not on the validation season alone: validation prefers dropping it by 0.0006 on 1,060 kicks, while the test season, all four rolling-origin folds and a coefficient 3.8 standard errors from zero prefer keeping it",
+    "val_2023_without_roof": 0.34396,
+    "val_2023_with_roof": 0.34454,
+    "rolling_origin_without_roof": 0.37286,
+    "rolling_origin_with_roof": 0.37125,
+    "indoor_coefficient": {
+      "logit_coef": 0.284,
+      "std_error": 0.0741,
+      "p_value": 0.0001268,
+      "ci95": [
+        0.1388,
+        0.4293
+      ]
+    },
+    "note": "indoors is worth about seven points of make probability at 50 yards, which is large enough to change a recommendation; FieldGoalModel(use_roof=False) reverts it"
+  },
+  "weather_excluded": {
+    "temp_wind_missing_overall": 0.3547,
+    "temp_wind_missing_non_outdoor": 1.0
+  },
+  "known_drift": {
+    "note": "kicking improved over the fit window and the improvement is almost entirely at 50+ yards, so a model fitted through 2022 under-rates long attempts in 2023-2024; the decision engine will therefore under-recommend the 50-yard-plus field goal",
+    "distance_adjusted_season_trend": {
+      "logit_per_season": 0.0277,
+      "std_error": 0.0142,
+      "p_value": 0.05156
+    },
+    "held_out_gap_pp": {
+      "validation_2023": 1.9,
+      "test_2024": 1.29
+    },
+    "fix": "refit through the most recent season (FieldGoalModel().fit(all_seasons)) once the graded seasons no longer need to be held out"
+  },
+  "sanity": {
+    "p_make_25yd": 0.9798,
+    "p_make_33yd": 0.9339,
+    "p_make_40yd": 0.8383,
+    "p_make_45yd": 0.7513,
+    "p_make_50yd": 0.6973,
+    "p_make_55yd": 0.5901,
+    "p_make_60yd": 0.3994
+  }
+}

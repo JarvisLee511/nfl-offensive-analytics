@@ -576,10 +576,11 @@ html = (html
 _left = re.findall(r"__[A-Z][A-Z_]*__", html)
 assert not _left, f"unfilled template placeholders: {sorted(set(_left))}"
 
-# GitHub Pages serves docs/ — this file IS the published dashboard.
+# The fourth-down report is the front page now (src/report.py); this dashboard is
+# the other half of the project and lives one click away.
 outdir = Path(work) / "docs"
 outdir.mkdir(exist_ok=True)
-out = outdir / "index.html"
+out = outdir / "dashboard.html"
 out.write_text(html, encoding="utf-8")
 print(f"WROTE {out} ({out.stat().st_size / 1024:.0f} KB) | {len(records)} season-player rows"
       f" | {KP['records']} regular-season player-weeks")

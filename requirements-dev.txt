@@ -1,0 +1,11 @@
+# The fourth-down analysis. scikit-learn carries the conversion, field-goal and
+# win-probability models; statsmodels is only used to report standard errors on
+# the third-versus-fourth-down coefficient, which sklearn does not expose.
+pandas
+numpy
+scikit-learn
+statsmodels
+pyarrow
+joblib
+plotly
+pytest

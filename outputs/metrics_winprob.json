@@ -1,0 +1,533 @@
+{
+  "chosen_form": "monotone-constrained HistGradientBoostingClassifier on 13 features, 4 leaves, 500 iterations",
+  "features": [
+    "down",
+    "ydstogo",
+    "yardline_100",
+    "score_differential",
+    "reg_seconds_remaining",
+    "half_seconds_remaining",
+    "posteam_timeouts_remaining",
+    "defteam_timeouts_remaining",
+    "is_home",
+    "is_ot",
+    "diff_time_ratio",
+    "poss_needed",
+    "poss_needed_time_ratio"
+  ],
+  "monotonic_constraints": {
+    "down": -1,
+    "ydstogo": -1,
+    "yardline_100": -1,
+    "score_differential": 1,
+    "posteam_timeouts_remaining": 1,
+    "defteam_timeouts_remaining": -1,
+    "is_home": 1,
+    "diff_time_ratio": 1,
+    "poss_needed": 1,
+    "poss_needed_time_ratio": 1
+  },
+  "score_differential_cap": 28.0,
+  "fit_seasons": [
+    2015,
+    2022
+  ],
+  "sample": {
+    "train": {
+      "plays": 308013,
+      "games": 2070
+    },
+    "validation_2023": {
+      "plays": 40031,
+      "games": 272
+    },
+    "test_2024": {
+      "plays": 39651,
+      "games": 272
+    }
+  },
+  "validation_2023": {
+    "model": {
+      "n": 40031,
+      "log_loss": 0.4750297562183482,
+      "brier": 0.15930230899403108,
+      "auc": 0.847560355496253,
+      "mean_pred": 0.5088008242681842,
+      "observed": 0.5072318952811571,
+      "calibration_gap_pp": -0.15689289870270962
+    },
+    "always_0.5": {
+      "n": 40031,
+      "log_loss": 0.6931471805599454,
+      "brier": 0.25,
+      "auc": 0.5,
+      "mean_pred": 0.5,
+      "observed": 0.5072318952811571,
+      "calibration_gap_pp": 0.7231895281157086
+    },
+    "home_field_only": {
+      "n": 40031,
+      "log_loss": 0.687507702011953,
+      "brier": 0.24718567652757428,
+      "auc": 0.552963608079295,
+      "mean_pred": 0.5072137732631612,
+      "observed": 0.5072318952811571,
+      "calibration_gap_pp": 0.001812201799589186
+    },
+    "game_clustered_bootstrap": {
+      "n_games": 272,
+      "n_resamples": 2000,
+      "per_model": {
+        "model": {
+          "log_loss": 0.47502975621834814,
+          "log_loss_se": 0.020489040509337152,
+          "log_loss_ci95": [
+            0.4357150065694506,
+            0.5174212873148754
+          ]
+        },
+        "always_0.5": {
+          "log_loss": 0.6931471805599462,
+          "log_loss_se": 5.775671249857028e-17,
+          "log_loss_ci95": [
+            0.6931471805599462,
+            0.6931471805599463
+          ]
+        },
+        "home_field_only": {
+          "log_loss": 0.6875077020119542,
+          "log_loss_se": 0.005736634744724694,
+          "log_loss_ci95": [
+            0.6765975804965252,
+            0.6986439553945063
+          ]
+        }
+      },
+      "diff_vs_model": {
+        "always_0.5": {
+          "log_loss_improvement": 0.21811742434159803,
+          "se": 0.020489040509337156,
+          "ci95": [
+            0.1757258932450709,
+            0.2574321739904957
+          ],
+          "p_model_no_better": 0.0
+        },
+        "home_field_only": {
+          "log_loss_improvement": 0.2124779457936061,
+          "se": 0.020398568792190607,
+          "ci95": [
+            0.17091069839410647,
+            0.25134435212649897
+          ],
+          "p_model_no_better": 0.0
+        }
+      }
+    },
+    "design_effect": {
+      "n_plays": 40031,
+      "n_games": 272,
+      "plays_per_game": 147.2,
+      "design_effect": 74.3,
+      "effective_n_plays": 539,
+      "iid_se": 0.002344290159733208,
+      "game_clustered_se": 0.02020284989330859
+    }
+  },
+  "test_2024": {
+    "model": {
+      "n": 39651,
+      "log_loss": 0.4688451588126554,
+      "brier": 0.15968561469128498,
+      "auc": 0.8446260409610968,
+      "mean_pred": 0.5100374303674635,
+      "observed": 0.5032912158583642,
+      "calibration_gap_pp": -0.6746214509099291
+    },
+    "always_0.5": {
+      "n": 39651,
+      "log_loss": 0.6931471805599454,
+      "brier": 0.25,
+      "auc": 0.5,
+      "mean_pred": 0.5,
+      "observed": 0.5032912158583642,
+      "calibration_gap_pp": 0.3291215858364227
+    },
+    "home_field_only": {
+      "n": 39651,
+      "log_loss": 0.6915429019800965,
+      "brier": 0.24919675410533215,
+      "auc": 0.5319247241112472,
+      "mean_pred": 0.5071836615165186,
+      "observed": 0.5032912158583642,
+      "calibration_gap_pp": -0.38924456581543865
+    },
+    "game_clustered_bootstrap": {
+      "n_games": 272,
+      "n_resamples": 2000,
+      "per_model": {
+        "model": {
+          "log_loss": 0.4688451588126554,
+          "log_loss_se": 0.017016331263277916,
+          "log_loss_ci95": [
+            0.4362384009664811,
+            0.5026834150928213
+          ]
+        },
+        "always_0.5": {
+          "log_loss": 0.6931471805599463,
+          "log_loss_se": 5.839375433092209e-17,
+          "log_loss_ci95": [
+            0.6931471805599462,
+            0.6931471805599464
+          ]
+        },
+        "home_field_only": {
+          "log_loss": 0.6915429019800976,
+          "log_loss_se": 0.005605514718508071,
+          "log_loss_ci95": [
+            0.680824857261564,
+            0.702581309734304
+          ]
+        }
+      },
+      "diff_vs_model": {
+        "always_0.5": {
+          "log_loss_improvement": 0.22430202174729083,
+          "se": 0.017016331263277916,
+          "ci95": [
+            0.19046376546712504,
+            0.2569087795934651
+          ],
+          "p_model_no_better": 0.0
+        },
+        "home_field_only": {
+          "log_loss_improvement": 0.22269774316744212,
+          "se": 0.01735165529871569,
+          "ci95": [
+            0.18953023917396833,
+            0.25664134771991637
+          ],
+          "p_model_no_better": 0.0
+        }
+      }
+    },
+    "design_effect": {
+      "n_plays": 39651,
+      "n_games": 272,
+      "plays_per_game": 145.8,
+      "design_effect": 66.1,
+      "effective_n_plays": 600,
+      "iid_se": 0.002141808913916248,
+      "game_clustered_se": 0.017407843740700785
+    }
+  },
+  "train_in_sample": {
+    "n": 308013,
+    "log_loss": 0.4776980557689755,
+    "brier": 0.16125581513403098,
+    "auc": 0.843230554130808,
+    "mean_pred": 0.5071500223847047,
+    "observed": 0.5071539188281015,
+    "calibration_gap_pp": 0.00038964433967114687
+  },
+  "calibration_worst_bucket": {
+    "test_2024": {
+      "bucket": "0.05-0.10",
+      "n": 1095,
+      "mean_pred": 0.0772,
+      "observed": 0.0128,
+      "diff_pp": -6.44,
+      "se_pp": 0.34,
+      "split": "test_2024"
+    },
+    "validation_2023": {
+      "bucket": "0.20-0.25",
+      "n": 1474,
+      "mean_pred": 0.2253,
+      "observed": 0.1818,
+      "diff_pp": -4.35,
+      "se_pp": 1.0,
+      "split": "validation_2023"
+    }
+  },
+  "endgame_cell_error": {
+    "validation_2023": 0.0192,
+    "test_2024": 0.0216
+  },
+  "monotonicity": [
+    {
+      "check": "P(win) increasing in score_differential",
+      "required": true,
+      "n_comparisons": 2736,
+      "n_violations": 0,
+      "pct_violations": 0.0,
+      "max_violation": 0.0,
+      "median_violation": 0.0,
+      "n_violations_over_0.01": 0
+    },
+    {
+      "check": "leading team gains as the clock runs down",
+      "required": true,
+      "n_comparisons": 1296,
+      "n_violations": 115,
+      "pct_violations": 8.87,
+      "max_violation": 0.00879,
+      "median_violation": 0.00145,
+      "n_violations_over_0.01": 0
+    },
+    {
+      "check": "trailing team loses as the clock runs down",
+      "required": false,
+      "n_comparisons": 1296,
+      "n_violations": 251,
+      "pct_violations": 19.37,
+      "max_violation": 0.06888,
+      "median_violation": 0.00541,
+      "n_violations_over_0.01": 55
+    },
+    {
+      "check": "P(win) monotone in yardline_100 (sign -1)",
+      "required": true,
+      "n_comparisons": 1715,
+      "n_violations": 0,
+      "pct_violations": 0.0,
+      "max_violation": 0.0,
+      "median_violation": 0.0,
+      "n_violations_over_0.01": 0
+    },
+    {
+      "check": "P(win) monotone in ydstogo (sign -1)",
+      "required": true,
+      "n_comparisons": 665,
+      "n_violations": 0,
+      "pct_violations": 0.0,
+      "max_violation": 0.0,
+      "median_violation": 0.0,
+      "n_violations_over_0.01": 0
+    },
+    {
+      "check": "P(win) monotone in down (sign -1)",
+      "required": true,
+      "n_comparisons": 105,
+      "n_violations": 0,
+      "pct_violations": 0.0,
+      "max_violation": 0.0,
+      "median_violation": 0.0,
+      "n_violations_over_0.01": 0
+    },
+    {
+      "check": "P(win) monotone in posteam_timeouts_remaining (sign +1)",
+      "required": true,
+      "n_comparisons": 105,
+      "n_violations": 0,
+      "pct_violations": 0.0,
+      "max_violation": 0.0,
+      "median_violation": 0.0,
+      "n_violations_over_0.01": 0
+    },
+    {
+      "check": "P(win) monotone in defteam_timeouts_remaining (sign -1)",
+      "required": true,
+      "n_comparisons": 105,
+      "n_violations": 0,
+      "pct_violations": 0.0,
+      "max_violation": 0.0,
+      "median_violation": 0.0,
+      "n_violations_over_0.01": 0
+    },
+    {
+      "check": "P(win) monotone in is_home (sign +1)",
+      "required": true,
+      "n_comparisons": 35,
+      "n_violations": 0,
+      "pct_violations": 0.0,
+      "max_violation": 0.0,
+      "median_violation": 0.0,
+      "n_violations_over_0.01": 0
+    }
+  ],
+  "monotonicity_worst_cells": {
+    "leading team gains as the clock runs down": [
+      {
+        "score_differential": 10,
+        "yardline_100": 80,
+        "seconds_from": 3300.0,
+        "seconds_to": 3000.0,
+        "drop": 0.00879
+      },
+      {
+        "score_differential": 15,
+        "yardline_100": 80,
+        "seconds_from": 3300.0,
+        "seconds_to": 3000.0,
+        "drop": 0.00876
+      },
+      {
+        "score_differential": 16,
+        "yardline_100": 80,
+        "seconds_from": 3300.0,
+        "seconds_to": 3000.0,
+        "drop": 0.00876
+      },
+      {
+        "score_differential": 10,
+        "yardline_100": 50,
+        "seconds_from": 3300.0,
+        "seconds_to": 3000.0,
+        "drop": 0.00787
+      },
+      {
+        "score_differential": 18,
+        "yardline_100": 80,
+        "seconds_from": 3000.0,
+        "seconds_to": 2700.0,
+        "drop": 0.00785
+      },
+      {
+        "score_differential": 15,
+        "yardline_100": 50,
+        "seconds_from": 3300.0,
+        "seconds_to": 3000.0,
+        "drop": 0.00767
+      },
+      {
+        "score_differential": 16,
+        "yardline_100": 50,
+        "seconds_from": 3300.0,
+        "seconds_to": 3000.0,
+        "drop": 0.00767
+      },
+      {
+        "score_differential": 1,
+        "yardline_100": 20,
+        "seconds_from": 1900.0,
+        "seconds_to": 1750.0,
+        "drop": 0.00745
+      }
+    ],
+    "trailing team loses as the clock runs down": [
+      {
+        "score_differential": -1,
+        "yardline_100": 20,
+        "seconds_from": 180.0,
+        "seconds_to": 120.0,
+        "drop": 0.06888
+      },
+      {
+        "score_differential": -2,
+        "yardline_100": 20,
+        "seconds_from": 180.0,
+        "seconds_to": 120.0,
+        "drop": 0.068
+      },
+      {
+        "score_differential": -1,
+        "yardline_100": 20,
+        "seconds_from": 500.0,
+        "seconds_to": 300.0,
+        "drop": 0.06304
+      },
+      {
+        "score_differential": -3,
+        "yardline_100": 20,
+        "seconds_from": 180.0,
+        "seconds_to": 120.0,
+        "drop": 0.05945
+      },
+      {
+        "score_differential": -5,
+        "yardline_100": 20,
+        "seconds_from": 500.0,
+        "seconds_to": 300.0,
+        "drop": 0.05389
+      },
+      {
+        "score_differential": -3,
+        "yardline_100": 20,
+        "seconds_from": 500.0,
+        "seconds_to": 300.0,
+        "drop": 0.04801
+      },
+      {
+        "score_differential": -7,
+        "yardline_100": 20,
+        "seconds_from": 500.0,
+        "seconds_to": 300.0,
+        "drop": 0.04251
+      },
+      {
+        "score_differential": -4,
+        "yardline_100": 20,
+        "seconds_from": 500.0,
+        "seconds_to": 300.0,
+        "drop": 0.03479
+      }
+    ]
+  },
+  "unit_checks_all_pass": true,
+  "model_selection_grouped_cv": {
+    "always 0.5": 0.69315,
+    "home field only (constant)": 0.68985,
+    "logit, additive in raw state": 0.493,
+    "logit, additive in engineered features": 0.48371,
+    "logit, splines + time x score tensor": 0.4853,
+    "gradient boosting, raw state only": 0.48463,
+    "gradient boosting, engineered, unconstrained": 0.48323,
+    "gradient boosting, engineered, monotone  [CHOSEN]": 0.48316,
+    "  ablation: score capped at 14": 0.48441,
+    "  ablation: 16 leaves": 0.48457,
+    "  ablation: bagged over 10 game bootstraps": 0.48243
+  },
+  "model_selection_val_2023": {
+    "always 0.5": 0.69315,
+    "home field only (constant)": 0.68751,
+    "logit, additive in raw state": 0.48368,
+    "logit, additive in engineered features": 0.47607,
+    "logit, splines + time x score tensor": 0.47748,
+    "gradient boosting, raw state only": 0.47588,
+    "gradient boosting, engineered, unconstrained": 0.4754,
+    "gradient boosting, engineered, monotone  [CHOSEN]": 0.47503,
+    "  ablation: score capped at 14": 0.47748,
+    "  ablation: 16 leaves": 0.476,
+    "  ablation: bagged over 10 game bootstraps": 0.47482
+  },
+  "iteration_sweep": [
+    {
+      "max_iter": 150,
+      "grouped_cv_log_loss": 0.48388,
+      "oof_endgame_cell_error": 0.0178,
+      "max_leading_team_time_violation": 0.0
+    },
+    {
+      "max_iter": 250,
+      "grouped_cv_log_loss": 0.48322,
+      "oof_endgame_cell_error": 0.0115,
+      "max_leading_team_time_violation": 0.0018
+    },
+    {
+      "max_iter": 350,
+      "grouped_cv_log_loss": 0.48312,
+      "oof_endgame_cell_error": 0.0094,
+      "max_leading_team_time_violation": 0.0069
+    },
+    {
+      "max_iter": 500,
+      "grouped_cv_log_loss": 0.48316,
+      "oof_endgame_cell_error": 0.0075,
+      "max_leading_team_time_violation": 0.0088
+    },
+    {
+      "max_iter": 700,
+      "grouped_cv_log_loss": 0.48325,
+      "oof_endgame_cell_error": 0.0063,
+      "max_leading_team_time_violation": 0.0192
+    },
+    {
+      "max_iter": 900,
+      "grouped_cv_log_loss": 0.48348,
+      "oof_endgame_cell_error": 0.0059,
+      "max_leading_team_time_violation": 0.023
+    }
+  ]
+}

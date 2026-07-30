@@ -1,0 +1,8 @@
+candidate,val_2023_log_loss,rolling_origin_mean_log_loss,roll_2019,roll_2020,roll_2021,roll_2022
+base rate (no features),0.67704,0.68122,0.67581,0.68758,0.683,0.67848
+"logit, linear in ydstogo",0.61264,0.62065,0.61969,0.62607,0.61944,0.6174
+spline logit + down,0.6104,0.61845,0.61847,0.62414,0.61629,0.6149
+spline logit + down + goal_to_go  [CHOSEN],0.61039,0.61841,0.61839,0.62413,0.61634,0.61477
+spline logit + down x ydstogo basis,0.61091,0.61821,0.61829,0.6239,0.61613,0.61454
+gradient boosting,0.61082,0.6185,0.61811,0.62373,0.61687,0.61529
+gradient boosting + score/clock (ablation),0.60974,0.61798,0.61756,0.62276,0.6163,0.61531

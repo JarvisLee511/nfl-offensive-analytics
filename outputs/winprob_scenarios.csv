@@ -1,0 +1,10 @@
+scenario,model_win_prob,expected_low,expected_high,in_expected_range,empirical_2015_2022,empirical_n_plays,empirical_n_games,empirical_se,down,ydstogo,yardline_100,score_differential,game_seconds_remaining,half_seconds_remaining,qtr,posteam_timeouts_remaining,defteam_timeouts_remaining,is_home
+"tied, own 25, opening drive, home",0.5316,0.48,0.6,True,0.5352,2728,1138,0.0148,1.0,10.0,75.0,0.0,3600.0,1800.0,1.0,3.0,3.0,1.0
+"tied, own 25, opening drive, away",0.4402,0.4,0.52,True,0.4254,2501,1065,0.0151,1.0,10.0,75.0,0.0,3600.0,1800.0,1.0,3.0,3.0,0.0
+"up 3, own 25, 0:30 left, opponent out of timeouts",0.9762,0.9,1.0,True,0.9935,155,116,0.0074,1.0,10.0,75.0,3.0,30.0,30.0,4.0,2.0,0.0,1.0
+"down 7, own 25, 2:00 left",0.1906,0.08,0.25,True,0.2286,643,176,0.0317,1.0,10.0,75.0,-7.0,120.0,120.0,4.0,3.0,3.0,1.0
+"up 14, own 25, start of 4th quarter",0.9585,0.85,0.97,True,0.9468,526,170,0.0172,1.0,10.0,75.0,14.0,900.0,900.0,4.0,3.0,3.0,1.0
+"tied, 4th and 2 at opponent 40, 5:00 left",0.5798,0.5,0.7,True,0.4737,19,19,0.1145,4.0,2.0,40.0,0.0,300.0,300.0,4.0,3.0,3.0,1.0
+"down 4, 4th and 1 at own 45, 1:30 left",0.1774,0.05,0.3,True,0.1845,206,79,0.0436,4.0,1.0,55.0,-4.0,90.0,90.0,4.0,3.0,3.0,1.0
+"up 21, own 25, halftime whistle approaching",0.9908,0.93,1.0,True,0.9973,377,84,0.0056,1.0,10.0,75.0,21.0,1810.0,10.0,2.0,3.0,3.0,1.0
+"tied in overtime, own 25, first possession",0.622,0.55,0.75,True,0.6261,789,114,0.0453,1.0,10.0,75.0,0.0,600.0,600.0,5.0,3.0,3.0,1.0

@@ -1,0 +1,10 @@
+check,required,n_comparisons,n_violations,pct_violations,max_violation,median_violation,n_violations_over_0.01
+P(win) increasing in score_differential,True,2736,0,0.0,0.0,0.0,0
+leading team gains as the clock runs down,True,1296,115,8.87,0.00879,0.00145,0
+trailing team loses as the clock runs down,False,1296,251,19.37,0.06888,0.00541,55
+P(win) monotone in yardline_100 (sign -1),True,1715,0,0.0,0.0,0.0,0
+P(win) monotone in ydstogo (sign -1),True,665,0,0.0,0.0,0.0,0
+P(win) monotone in down (sign -1),True,105,0,0.0,0.0,0.0,0
+P(win) monotone in posteam_timeouts_remaining (sign +1),True,105,0,0.0,0.0,0.0,0
+P(win) monotone in defteam_timeouts_remaining (sign -1),True,105,0,0.0,0.0,0.0,0
+P(win) monotone in is_home (sign +1),True,35,0,0.0,0.0,0.0,0

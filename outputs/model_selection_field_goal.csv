@@ -1,0 +1,12 @@
+candidate,val_2023_log_loss,val_2023_calibration_gap_pp,rolling_origin_mean_log_loss,roll_2019,roll_2020,roll_2021,roll_2022,monotone,p_at_68_yards
+base rate (no features),0.40707,1.67,0.43863,0.48059,0.43005,0.42139,0.4225,True,0.8428
+"logit, linear in distance",0.34757,2.76,0.37442,0.39924,0.36889,0.35781,0.37173,True,0.2419
+"spline logit, 4 knots, unweighted",0.3446,2.51,0.37273,0.39538,0.36943,0.35586,0.37026,True,0.1816
+"spline logit, 5 knots, unweighted",0.34475,2.46,0.37272,0.39604,0.36956,0.35544,0.36984,False,0.1476
+"spline logit, 7 knots, unweighted",0.34457,2.45,0.37337,0.39526,0.37163,0.35495,0.37164,False,0.1056
+"spline logit, 4 knots, half-life 6",0.34425,2.28,0.37289,0.39537,0.37048,0.35581,0.36992,True,0.1856
+"spline logit, 4 knots, half-life 3  [CHOSEN]",0.34396,2.02,0.37286,0.39534,0.37069,0.35578,0.36963,True,0.188
+"spline logit, 4 knots, half-life 2",0.34479,1.82,0.37296,0.39529,0.37146,0.35576,0.36932,False,0.2195
+"spline logit 4 knots + indoor, half-life 3",0.34454,1.9,0.37125,0.3949,0.3696,0.3539,0.3666,True,0.1619
+monotone gradient boosting,0.34352,2.5,0.37517,0.39576,0.37345,0.35689,0.37458,True,0.4139
+spline logit + season trend (ablation),0.34244,1.09,0.37347,0.39672,0.3724,0.35581,0.36895,True,0.1897
