@@ -32,7 +32,12 @@ KP={"records":f"{int((weekly.season_type=='REG').sum()):,}",
     "players":int(agg[agg.season==2024].player_display_name.nunique()),
     "teams":int(agg.recent_team.nunique())}
 
-html = r"""<!doctype html><html><head><meta charset="utf-8"><title>NFL Offensive Performance Dashboard</title>
+html = r"""<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NFL Offensive Performance Dashboard 2021-2024</title>
+<meta name="description" content="Four regular seasons of NFL offense from nflverse:
+volume leaders paired with efficiency (EPA, completion %, catch %) across QB/RB/WR/TE.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>%F0%9F%8F%88</text></svg>">
 <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
 <style>
 *{box-sizing:border-box} body{margin:0;background:#f4f6f9;font-family:"Segoe UI",Arial,sans-serif;color:#1a1a1a}
