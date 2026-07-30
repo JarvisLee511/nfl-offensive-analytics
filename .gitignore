@@ -9,3 +9,6 @@ venv/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Superseded by docs/index.html (built by dashboard_interactive.py)
+NFL_Dashboard.html

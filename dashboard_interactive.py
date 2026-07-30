@@ -1,5 +1,14 @@
-﻿import pandas as pd, numpy as np, json, os
-work=os.environ["NFLWORK"]; ddir=os.path.join(work,"data")
+﻿"""Build the interactive Plotly dashboard served at
+https://jarvislee511.github.io/nfl-offensive-analytics/
+
+Output: docs/index.html (self-contained apart from the plotly.js CDN tag).
+Run:    python dashboard_interactive.py
+"""
+import pandas as pd, numpy as np, json, os
+from pathlib import Path
+
+# Defaults to the repo root so a fresh clone just works; NFLWORK overrides it.
+work=os.environ.get("NFLWORK", str(Path(__file__).resolve().parent)); ddir=os.path.join(work,"data")
 agg=pd.read_csv(os.path.join(ddir,"season_player_offense.csv"))
 agg=agg[agg.position.isin(["QB","RB","WR","TE"])].copy()
 # keep meaningful volume to trim size/noise
@@ -14,7 +23,14 @@ for c in ["repa","pepa","cpct"]: d[c]=d[c].fillna(0).round(1)
 records=d.to_dict(orient="records")
 trend=agg.groupby("season").agg(passing=("passing_yards","sum"),rushing=("rushing_yards","sum")).reset_index()
 TREND={"seasons":[int(x) for x in trend.season],"passing":[int(x) for x in trend.passing],"rushing":[int(x) for x in trend.rushing]}
-KP={"records":"22,579","players":int(agg[agg.yr.eq(2024) if False else True].name if False else agg[agg.season==2024].player_display_name.nunique()),"teams":int(agg.recent_team.nunique())}
+# KPIs are computed, not hardcoded. The weekly pull is 22,579 rows, but 991 of
+# those are postseason; the season aggregates are regular-season only, so that
+# is the number the dashboard reports.
+weekly=pd.read_csv(os.path.join(ddir,"player_stats_2021_2024.csv"), low_memory=False)
+KP={"records":f"{int((weekly.season_type=='REG').sum()):,}",
+    "seasons":int(agg.season.nunique()),
+    "players":int(agg[agg.season==2024].player_display_name.nunique()),
+    "teams":int(agg.recent_team.nunique())}
 
 html = r"""<!doctype html><html><head><meta charset="utf-8"><title>NFL Offensive Performance Dashboard</title>
 <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
@@ -36,17 +52,17 @@ html = r"""<!doctype html><html><head><meta charset="utf-8"><title>NFL Offensive
 </style></head><body>
 <div class="header">
   <div><h1>🏈 NFL Offensive Performance Dashboard</h1>
-  <p>2021–2024 · nflverse play-by-play data · 22,579 player-week records · 32 teams · QB / RB / WR / TE</p></div>
+  <p>2021–2024 regular seasons · nflverse · __RECORD_COUNT__ player-week records · __TEAMS__ teams · QB / RB / WR / TE</p></div>
   <div class="controls">
     <div><label>Season</label><select id="selYear" onchange="render()"><option>2024</option><option>2023</option><option>2022</option><option>2021</option></select></div>
     <div><label>Receiver Pos</label><select id="selPos" onchange="render()"><option value="ALL">All</option><option value="WR">WR</option><option value="RB">RB</option><option value="TE">TE</option></select></div>
   </div>
 </div>
 <div class="kpis">
-  <div class="kpi"><div class="kv">4</div><div class="kl">Seasons (2021–2024)</div></div>
-  <div class="kpi"><div class="kv">22,579</div><div class="kl">Player-week records</div></div>
-  <div class="kpi"><div class="kv">__PLAYERS__</div><div class="kl">2024 offensive players</div></div>
-  <div class="kpi"><div class="kv">32</div><div class="kl">NFL teams</div></div>
+  <div class="kpi"><div class="kv">__SEASONS__</div><div class="kl">Seasons (2021–2024)</div></div>
+  <div class="kpi"><div class="kv">__RECORD_COUNT__</div><div class="kl">Regular-season player-weeks</div></div>
+  <div class="kpi"><div class="kv">__PLAYERS__</div><div class="kl">2024 players charted</div></div>
+  <div class="kpi"><div class="kv">__TEAMS__</div><div class="kl">NFL teams</div></div>
   <div class="kpi"><div class="kv">6</div><div class="kl">Linked, filterable views</div></div>
 </div>
 <div class="grid">
@@ -93,9 +109,15 @@ function render(){
      xaxis:{title:"Targets",gridcolor:"#eef1f5"},yaxis:{title:"Receiving Yards",gridcolor:"#eef1f5"}},cfg);
   // QB efficiency scatter
   let qs=DATA.filter(d=>d.yr==yr && d.pos=="QB" && d.att>=200);
+  // Label only the extremes: with ~30 qualifying QBs the middle of the pack
+  // overlaps into an unreadable blob. Everyone still has a hover label.
+  const byEpa=[...qs].sort((a,b)=>b.pepa-a.pepa);
+  const labelled=new Set(byEpa.slice(0,6).concat(byEpa.slice(-3)).map(d=>d.name));
   Plotly.react("cQB",[{type:"scatter",mode:"markers+text",x:qs.map(d=>d.cpct),y:qs.map(d=>d.pepa),
-    text:qs.map(d=>d.name.split(" ").slice(-1)[0]),textposition:"top center",textfont:{size:9,color:"#555"},
-    hovertemplate:"%{text}<br>Comp %{x}%, EPA %{y}<extra></extra>",
+    text:qs.map(d=>labelled.has(d.name)?d.name.split(" ").slice(-1)[0]:""),
+    customdata:qs.map(d=>d.name+" ("+d.team+")"),
+    textposition:"top center",textfont:{size:9,color:"#555"},
+    hovertemplate:"%{customdata}<br>Comp %{x}%, EPA %{y}<extra></extra>",
     marker:{size:qs.map(d=>8+d.py/700),color:qs.map(d=>d.pepa),colorscale:"RdBu",opacity:.9,line:{width:.5,color:"#fff"}}}],
     {...baseLayout(yr+" QB Efficiency — Completion % vs Passing EPA"),margin:{l:60,r:24,t:40,b:40},
      xaxis:{title:"Completion %",gridcolor:"#eef1f5"},yaxis:{title:"Passing EPA (season)",gridcolor:"#eef1f5"}},cfg);
@@ -108,7 +130,17 @@ Plotly.react("cTr",[
    legend:{orientation:"h",y:-0.2},xaxis:{type:"category",gridcolor:"#eef1f5"},yaxis:{gridcolor:"#eef1f5"}},cfg);
 render();
 </script></body></html>"""
-html=html.replace("__RECORDS__",json.dumps(records)).replace("__TREND__",json.dumps(TREND)).replace("__PLAYERS__",str(KP["players"]))
-out=os.path.join(work,"NFL_Dashboard.html")
-open(out,"w",encoding="utf-8").write(html)
-print("WROTE",out,os.path.getsize(out),"bytes  | records",len(records))
+html=(html.replace("__RECORDS__",json.dumps(records))
+          .replace("__TREND__",json.dumps(TREND))
+          .replace("__RECORD_COUNT__",KP["records"])
+          .replace("__SEASONS__",str(KP["seasons"]))
+          .replace("__PLAYERS__",str(KP["players"]))
+          .replace("__TEAMS__",str(KP["teams"])))
+assert "__" not in html.split("<script>")[0], "unfilled template placeholder in the page shell"
+
+# GitHub Pages serves docs/ — this file IS the published dashboard.
+outdir=Path(work)/"docs"; outdir.mkdir(exist_ok=True)
+out=outdir/"index.html"
+out.write_text(html, encoding="utf-8")
+print(f"WROTE {out} ({out.stat().st_size/1024:.0f} KB) | {len(records)} season-player rows"
+      f" | {KP['records']} regular-season player-weeks")

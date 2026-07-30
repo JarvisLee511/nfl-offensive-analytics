@@ -18,7 +18,7 @@
 </style></head><body>
 <div class="header">
   <div><h1>🏈 NFL Offensive Performance Dashboard</h1>
-  <p>2021–2024 · nflverse play-by-play data · 22,579 player-week records · 32 teams · QB / RB / WR / TE</p></div>
+  <p>2021–2024 regular seasons · nflverse · 21,588 player-week records · 32 teams · QB / RB / WR / TE</p></div>
   <div class="controls">
     <div><label>Season</label><select id="selYear" onchange="render()"><option>2024</option><option>2023</option><option>2022</option><option>2021</option></select></div>
     <div><label>Receiver Pos</label><select id="selPos" onchange="render()"><option value="ALL">All</option><option value="WR">WR</option><option value="RB">RB</option><option value="TE">TE</option></select></div>
@@ -26,8 +26,8 @@
 </div>
 <div class="kpis">
   <div class="kpi"><div class="kv">4</div><div class="kl">Seasons (2021–2024)</div></div>
-  <div class="kpi"><div class="kv">22,579</div><div class="kl">Player-week records</div></div>
-  <div class="kpi"><div class="kv">365</div><div class="kl">2024 offensive players</div></div>
+  <div class="kpi"><div class="kv">21,588</div><div class="kl">Regular-season player-weeks</div></div>
+  <div class="kpi"><div class="kv">365</div><div class="kl">2024 players charted</div></div>
   <div class="kpi"><div class="kv">32</div><div class="kl">NFL teams</div></div>
   <div class="kpi"><div class="kv">6</div><div class="kl">Linked, filterable views</div></div>
 </div>
@@ -75,9 +75,15 @@ function render(){
      xaxis:{title:"Targets",gridcolor:"#eef1f5"},yaxis:{title:"Receiving Yards",gridcolor:"#eef1f5"}},cfg);
   // QB efficiency scatter
   let qs=DATA.filter(d=>d.yr==yr && d.pos=="QB" && d.att>=200);
+  // Label only the extremes: with ~30 qualifying QBs the middle of the pack
+  // overlaps into an unreadable blob. Everyone still has a hover label.
+  const byEpa=[...qs].sort((a,b)=>b.pepa-a.pepa);
+  const labelled=new Set(byEpa.slice(0,6).concat(byEpa.slice(-3)).map(d=>d.name));
   Plotly.react("cQB",[{type:"scatter",mode:"markers+text",x:qs.map(d=>d.cpct),y:qs.map(d=>d.pepa),
-    text:qs.map(d=>d.name.split(" ").slice(-1)[0]),textposition:"top center",textfont:{size:9,color:"#555"},
-    hovertemplate:"%{text}<br>Comp %{x}%, EPA %{y}<extra></extra>",
+    text:qs.map(d=>labelled.has(d.name)?d.name.split(" ").slice(-1)[0]:""),
+    customdata:qs.map(d=>d.name+" ("+d.team+")"),
+    textposition:"top center",textfont:{size:9,color:"#555"},
+    hovertemplate:"%{customdata}<br>Comp %{x}%, EPA %{y}<extra></extra>",
     marker:{size:qs.map(d=>8+d.py/700),color:qs.map(d=>d.pepa),colorscale:"RdBu",opacity:.9,line:{width:.5,color:"#fff"}}}],
     {...baseLayout(yr+" QB Efficiency — Completion % vs Passing EPA"),margin:{l:60,r:24,t:40,b:40},
      xaxis:{title:"Completion %",gridcolor:"#eef1f5"},yaxis:{title:"Passing EPA (season)",gridcolor:"#eef1f5"}},cfg);

@@ -1,6 +1,8 @@
 ﻿import pandas as pd, numpy as np, os
+from pathlib import Path
 import plotly.graph_objects as go, plotly.express as px
-work = os.environ["NFLWORK"]; ddir=os.path.join(work,'data')
+# Defaults to the repo root so a fresh clone just works; NFLWORK overrides it.
+work = os.environ.get("NFLWORK", str(Path(__file__).resolve().parent)); ddir=os.path.join(work,'data')
 agg = pd.read_csv(os.path.join(ddir,'season_player_offense.csv'))
 reg = pd.read_csv(os.path.join(ddir,'player_stats_2021_2024.csv'), low_memory=False)
 reg = reg[reg.season_type=='REG']

@@ -2,25 +2,27 @@
 
 > Four seasons of NFL offense turned into interactive Plotly + Power BI dashboards that separate volume from efficiency.
 
+**🌐 Live dashboard: <https://jarvislee511.github.io/nfl-offensive-analytics/>**
+
 `Python` · `pandas` · `Plotly` · `Power BI` · sports analytics · data aggregation
 
 **Che-Wei Lee** — M.S. in Data Analytics Engineering, Northeastern University
 
 ## Highlights
 
-- Pulled **~22,600 player-week records** (2021–2024) from **nflverse** and rolled them up to **2,345 season-player rows** — 600+ players, 32 teams.
+- Pulled **22,579 player-week records** (2021–2024) from **nflverse**, kept the **21,588 regular-season** rows, and rolled them up to **2,345 season-player rows** — 600+ players, 32 teams.
 - Engineered **efficiency metrics (EPA, catch %, completion %)** showing the top "yardage" players are often *not* the most efficient.
 - Built **two dashboards** — an interactive **Plotly** version and a redesigned, portfolio-grade **Power BI** version.
 - Deliberately **paired every volume chart with an efficiency chart**, so the dashboard answers two questions: *who produced the most* and *who was most efficient*.
 
-**Scope:** 2021–2024 regular seasons · ~22,600 player-week records → 2,345 season-player rows · 600+ players · 32 teams.
+**Scope:** 2021–2024 regular seasons · 21,588 regular-season player-week records → 2,345 season-player rows · 600+ players · 32 teams.
 
 ---
 
 ## Dashboards
 
 ### Interactive Plotly dashboard
-Open **`NFL_Dashboard.html`** in any browser (self-contained, no server needed), or regenerate it with `python dashboard_interactive.py`.
+**[Open it live →](https://jarvislee511.github.io/nfl-offensive-analytics/)** Six linked views with season and position filters. The page is built by `python dashboard_interactive.py`, which writes **`docs/index.html`** (what GitHub Pages serves) — open that file directly for an offline copy.
 
 ![Plotly dashboard preview](images/plotly_dashboard_preview.png)
 
@@ -60,7 +62,7 @@ nfl-offensive-analytics/
 ├── NFL_Offensive_Analytics.ipynb    ← main analysis notebook (clean → aggregate → metrics)
 ├── dashboard.py                     ← builds the static multi-chart HTML dashboard
 ├── dashboard_interactive.py         ← builds the interactive Plotly dashboard
-├── NFL_Dashboard.html               ← exported interactive dashboard (open in a browser)
+├── docs/index.html                  ← the published dashboard (GitHub Pages serves this)
 ├── NFL_Offensive_Dashboard.pbit     ← Power BI template
 ├── PowerBI_Theme.json               ← custom Power BI theme
 ├── PowerBI_Redesign_Spec.md         ← step-by-step Power BI build spec
@@ -85,10 +87,10 @@ nfl-offensive-analytics/
 
 ```bash
 pip install pandas plotly
-python dashboard_interactive.py   # regenerates NFL_Dashboard.html
+python dashboard_interactive.py   # regenerates docs/index.html
 ```
 
-The scripts read `season_player_offense.csv` / `player_stats_2021_2024.csv` from `data/`. The Power BI dashboard is built from `data/season_player_offense.csv` following `PowerBI_Redesign_Spec.md`.
+The scripts read `season_player_offense.csv` / `player_stats_2021_2024.csv` from `data/` (resolved relative to the repo, so a fresh clone runs as-is). The Power BI dashboard is built from `data/season_player_offense.csv` following `PowerBI_Redesign_Spec.md`.
 
 ---
 
