@@ -1,0 +1,16 @@
+{
+  "field_goal_bump": {
+    "bump_pp": 8.0,
+    "kicks_taken": 3904,
+    "kicks_still_called_go": 0.3609118852459016,
+    "go_share_before": 0.4531360566098424,
+    "go_share_after": 0.429848825989064,
+    "agreement_after_bump": 0.6545513026696687,
+    "agreement_before": 0.6495336120939209
+  },
+  "team_separation": {
+    "teams": 32,
+    "pairs": 496,
+    "overlapping_pairs": 429
+  }
+}

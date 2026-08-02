@@ -19,11 +19,14 @@ Two kinds of uncertainty get reported and they are not the same thing:
                        Bootstrapped over a grid of situations.
   sampling uncertainty how sure we are about a team's season total, given that a
                        season is only a few dozen live fourth downs. Bootstrapped
-                       over decisions.
+                       over games, not decisions — see `by_team`.
 
 A page that reports one and calls it the other is overclaiming.
 """
 from __future__ import annotations
+
+import itertools
+import json
 
 import numpy as np
 import pandas as pd
@@ -211,7 +214,8 @@ class Engine:
 def main() -> None:
     d = pd.read_parquet(DATA / "fourth_downs.parquet")
     print(f"grading {len(d):,} fourth downs, {d.season.min()}-{d.season.max()} …")
-    graded = Engine().evaluate(d)
+    eng = Engine()
+    graded = eng.evaluate(d)
 
     graded.to_parquet(DATA / "fourth_downs_graded.parquet", index=False)
     print(f"  agreement with the coach: {graded.agreed.mean():.1%}")
@@ -221,16 +225,19 @@ def main() -> None:
     print(pd.crosstab(graded["choice"], graded["recommended"]).to_string())
 
     # A season's worth of win probability is a season's worth of wins.
-    team = (graded.groupby("posteam")
-            .agg(decisions=("wp_cost", "size"),
-                 wins_lost=("wp_cost", "sum"),
-                 agreed=("agreed", "mean"))
-            .assign(wins_lost_per_season=lambda t: t.wins_lost / graded.season.nunique())
-            .sort_values("wins_lost_per_season", ascending=False)
-            .reset_index())
+    team = by_team(graded)
     team.to_csv(OUTPUTS / "grade_by_team.csv", index=False)
     print("\n  most win probability given up, per season")
     print(team.head(5).to_string(index=False))
+
+    sens = sensitivity(eng, d, graded, team)
+    (OUTPUTS / "grade_sensitivity.json").write_text(
+        json.dumps(sens, indent=2), encoding="utf-8")
+    print(f"\n  field goals handed +{FG_SENSITIVITY_BUMP:.0%} make probability: "
+          f"{sens['field_goal_bump']['kicks_still_called_go']:.1%} of the kicks "
+          f"coaches took are still called go")
+    print(f"  team intervals: {sens['team_separation']['overlapping_pairs']} of "
+          f"{sens['team_separation']['pairs']} pairs overlap")
 
     by_choice = (graded.groupby("choice")
                  .agg(n=("wp_cost", "size"), agreed=("agreed", "mean"),
@@ -242,6 +249,87 @@ def main() -> None:
 
     situations(graded).to_csv(OUTPUTS / "grade_situations.csv", index=False)
     margins(graded).to_csv(OUTPUTS / "grade_margins.csv", index=False)
+
+
+def by_team(graded: pd.DataFrame, *, draws: int = 2000, seed: int = 7) -> pd.DataFrame:
+    """Win probability given up per team per season, with a game-level interval.
+
+    The interval resamples *games*, not decisions. Every fourth down in a game
+    shares the same opponent, weather, score script and coaching staff, so
+    treating a team's ~130 decisions as 130 independent draws would report an
+    interval narrower than the data supports. Resampling the ~65 games a team
+    contributes is the honest unit, and it is the same reasoning that made model
+    selection use grouped cross-validation on game id.
+    """
+    seasons = graded.season.nunique()
+    per_game = (graded.groupby(["posteam", "game_id"], observed=True)
+                .agg(cost=("wp_cost", "sum"), n=("wp_cost", "size"))
+                .reset_index())
+
+    rng = np.random.default_rng(seed)
+    rows = []
+    for team, block in per_game.groupby("posteam", observed=True):
+        cost = block.cost.to_numpy()
+        picks = rng.integers(0, len(cost), size=(draws, len(cost)))
+        totals = cost[picks].sum(axis=1) / seasons
+        lo, hi = np.percentile(totals, [2.5, 97.5])
+        rows.append({"team": team, "n": int(block.n.sum()),
+                     "per_season": cost.sum() / seasons, "lo": lo, "hi": hi})
+
+    return (pd.DataFrame(rows)
+            .sort_values("per_season", ascending=False)
+            .reset_index(drop=True))
+
+
+# Far more than the field-goal model's measured calibration gap — the point is to
+# overcorrect and see whether the conclusion survives anyway.
+FG_SENSITIVITY_BUMP = 0.08
+
+
+def sensitivity(engine: "Engine", d: pd.DataFrame, graded: pd.DataFrame,
+                team: pd.DataFrame) -> dict:
+    """Stress-test the two places where the headline could be an artefact.
+
+    The field-goal model under-rates long attempts, and that error runs in the
+    engine's favour: under-rating the kick makes going for it look better. So hand
+    every kick eight extra points of make probability and re-decide. If the coach's
+    field goals are still called wrong at a similar rate, the finding is not the
+    bias talking.
+
+    The second check is the opposite kind of doubt — not whether the league-wide
+    number is real, but whether the per-team ranking is. Counting how many of the
+    496 team pairs have overlapping intervals says how much of that table is
+    signal.
+    """
+    p = graded.p_make_fg.to_numpy()
+    possible = ~np.isnan(p)
+    bumped = np.where(possible, np.clip(p + FG_SENSITIVITY_BUMP, 0, 1), 0.0)
+
+    v_fg = np.where(possible, engine.value_fg(d, bumped), -np.inf)
+    vals = np.vstack([graded.wp_go.to_numpy(), graded.wp_punt.to_numpy(), v_fg])
+    rec = np.array(["go", "punt", "fg"])[np.argmax(vals, axis=0)]
+
+    kicked = graded.choice.to_numpy() == "fg"
+    lo, hi = team.lo.to_numpy(), team.hi.to_numpy()
+    pairs = list(itertools.combinations(range(len(team)), 2))
+    overlapping = sum(1 for i, j in pairs if lo[i] <= hi[j] and lo[j] <= hi[i])
+
+    return {
+        "field_goal_bump": {
+            "bump_pp": FG_SENSITIVITY_BUMP * 100,
+            "kicks_taken": int(kicked.sum()),
+            "kicks_still_called_go": float((rec[kicked] == "go").mean()),
+            "go_share_before": float((graded.recommended == "go").mean()),
+            "go_share_after": float((rec == "go").mean()),
+            "agreement_after_bump": float((rec == graded.choice.to_numpy()).mean()),
+            "agreement_before": float(graded.agreed.mean()),
+        },
+        "team_separation": {
+            "teams": len(team),
+            "pairs": len(pairs),
+            "overlapping_pairs": overlapping,
+        },
+    }
 
 
 def situations(graded: pd.DataFrame) -> pd.DataFrame:

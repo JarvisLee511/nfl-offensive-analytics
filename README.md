@@ -40,7 +40,7 @@ expected-points columns; they are excluded from the fitting on purpose.
 | Conversion `P(convert)` | spline logistic on yards-to-go, field position, down | log loss 0.6138, AUC 0.702 |
 | Field goal `P(make)` | spline logistic on kick distance, recency-weighted, indoor flag | log loss 0.3776 |
 | Punt | kernel-weighted empirical distribution over the opponent's field position | MAE 7.3 yd, CRPS 5.24 |
-| Win probability | monotone gradient boosting, 13 features | log loss 0.4689 vs 0.6915 baseline, AUC 0.845 |
+| Win probability | monotone gradient boosting, 13 features | log loss 0.4688 vs 0.6915 baseline, AUC 0.845 |
 
 Fitted on 2015–2024, graded on 2021–2024, with a strict season split — nothing is fitted on the
 season it is scored against.

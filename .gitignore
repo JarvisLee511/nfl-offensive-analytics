@@ -23,3 +23,6 @@ data/raw/
 outputs/*.joblib
 __pycache__/
 .pytest_cache/
+
+# Per-slide renders used to proof the decks
+_ppt_qa/

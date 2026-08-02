@@ -353,20 +353,23 @@ a:active { color: var(--color-brick); }
               <h3>Does the finding survive its own worst case?</h3>
               <p>The field-goal model is known to under-rate long attempts, which biases the
               engine toward going for it — the direction of this page's conclusion. Re-grading with
-              every field goal handed an extra eight points of make probability, far more than the
-              measured error, moves the share of go recommendations from 45.3% to 43.0% and leaves
-              36% of the field goals coaches actually kicked still called as go. The conclusion is
-              not an artefact of that bias.</p>
+              every field goal handed an extra 8 points of make probability, far
+              more than the measured error, moves the share of go recommendations from
+              45.3% to 43.0% and leaves
+              36% of the field goals coaches actually kicked still called as
+              go. The conclusion is not an artefact of that bias.</p>
 
               <h3>The league table is softer than it looks</h3>
               <p>A team-season is only a few dozen live fourth downs, so these totals carry real
-              sampling error. The most and least conservative teams do separate — but of the 496
-              pairs of teams, 407 have overlapping intervals. This table supports "these four
-              teams differ from those four", not a ranking.</p>
+              sampling error. Each interval resamples the team's games rather than its decisions,
+              because everything in one game shares an opponent and a score script. The most and
+              least conservative teams do separate — but of the 496
+              pairs of teams, 429 have overlapping intervals. This table
+              supports "these four teams differ from those four", not a ranking.</p>
               <div class="table-wrap"><table>
                 <thead><tr><th>Team</th><th class="num">Wins / season</th>
                   <th class="num">95% interval</th></tr></thead>
-                <tbody><tr><td>PIT</td><td class="num">0.99</td><td class="num muted">[0.83, 1.16]</td></tr><tr><td>NE</td><td class="num">0.91</td><td class="num muted">[0.75, 1.08]</td></tr><tr><td>NYG</td><td class="num">0.89</td><td class="num muted">[0.74, 1.03]</td></tr><tr><td>LV</td><td class="num">0.88</td><td class="num muted">[0.72, 1.03]</td></tr><tr><td>DEN</td><td class="num">0.85</td><td class="num muted">[0.68, 1.02]</td></tr><tr><td>DAL</td><td class="num">0.55</td><td class="num muted">[0.44, 0.65]</td></tr><tr><td>ARI</td><td class="num">0.54</td><td class="num muted">[0.43, 0.66]</td></tr><tr><td>GB</td><td class="num">0.48</td><td class="num muted">[0.37, 0.59]</td></tr><tr><td>BUF</td><td class="num">0.43</td><td class="num muted">[0.34, 0.52]</td></tr><tr><td>PHI</td><td class="num">0.43</td><td class="num muted">[0.33, 0.53]</td></tr></tbody>
+                <tbody><tr><td>PIT</td><td class="num">0.99</td><td class="num muted">[0.81, 1.19]</td></tr><tr><td>NE</td><td class="num">0.91</td><td class="num muted">[0.72, 1.12]</td></tr><tr><td>NYG</td><td class="num">0.89</td><td class="num muted">[0.72, 1.06]</td></tr><tr><td>LV</td><td class="num">0.88</td><td class="num muted">[0.72, 1.05]</td></tr><tr><td>DEN</td><td class="num">0.85</td><td class="num muted">[0.65, 1.05]</td></tr><tr><td>DAL</td><td class="num">0.55</td><td class="num muted">[0.44, 0.66]</td></tr><tr><td>ARI</td><td class="num">0.54</td><td class="num muted">[0.43, 0.67]</td></tr><tr><td>GB</td><td class="num">0.48</td><td class="num muted">[0.36, 0.61]</td></tr><tr><td>BUF</td><td class="num">0.43</td><td class="num muted">[0.33, 0.54]</td></tr><tr><td>PHI</td><td class="num">0.43</td><td class="num muted">[0.33, 0.52]</td></tr></tbody>
                 <caption>Top five and bottom five. Bootstrap over decisions, 2,000 resamples.</caption>
               </table></div>
   </div>

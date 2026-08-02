@@ -24,6 +24,7 @@ def facts() -> dict:
     sit = pd.read_csv(OUTPUTS / "grade_situations.csv")
     margins = pd.read_csv(OUTPUTS / "grade_margins.csv")
     teams = pd.read_csv(OUTPUTS / "grade_by_team.csv")
+    sens = json.loads((OUTPUTS / "grade_sensitivity.json").read_text())
     conv = json.loads((OUTPUTS / "metrics_conversion.json").read_text())
     wp = json.loads((OUTPUTS / "metrics_winprob.json").read_text())
     fgm = json.loads((OUTPUTS / "metrics_field_goal.json").read_text())
@@ -58,6 +59,12 @@ def facts() -> dict:
         "wp_auc": wp["test_2024"]["model"]["auc"],
         "wp_base": wp["test_2024"]["home_field_only"]["log_loss"],
         "wp_design_effect": wp["test_2024"]["design_effect"],
+        "fg_bump_pp": sens["field_goal_bump"]["bump_pp"],
+        "fg_bump_still_go": sens["field_goal_bump"]["kicks_still_called_go"],
+        "go_share_before": sens["field_goal_bump"]["go_share_before"],
+        "go_share_after": sens["field_goal_bump"]["go_share_after"],
+        "team_pairs": sens["team_separation"]["pairs"],
+        "team_pairs_overlap": sens["team_separation"]["overlapping_pairs"],
     }
 
 
@@ -221,16 +228,19 @@ def build() -> None:
               <h3>Does the finding survive its own worst case?</h3>
               <p>The field-goal model is known to under-rate long attempts, which biases the
               engine toward going for it — the direction of this page's conclusion. Re-grading with
-              every field goal handed an extra eight points of make probability, far more than the
-              measured error, moves the share of go recommendations from 45.3% to 43.0% and leaves
-              36% of the field goals coaches actually kicked still called as go. The conclusion is
-              not an artefact of that bias.</p>
+              every field goal handed an extra {f['fg_bump_pp']:.0f} points of make probability, far
+              more than the measured error, moves the share of go recommendations from
+              {f['go_share_before']:.1%} to {f['go_share_after']:.1%} and leaves
+              {f['fg_bump_still_go']:.0%} of the field goals coaches actually kicked still called as
+              go. The conclusion is not an artefact of that bias.</p>
 
               <h3>The league table is softer than it looks</h3>
               <p>A team-season is only a few dozen live fourth downs, so these totals carry real
-              sampling error. The most and least conservative teams do separate — but of the 496
-              pairs of teams, 407 have overlapping intervals. This table supports "these four
-              teams differ from those four", not a ranking.</p>
+              sampling error. Each interval resamples the team's games rather than its decisions,
+              because everything in one game shares an opponent and a score script. The most and
+              least conservative teams do separate — but of the {f['team_pairs']}
+              pairs of teams, {f['team_pairs_overlap']} have overlapping intervals. This table
+              supports "these four teams differ from those four", not a ranking.</p>
               <div class="table-wrap"><table>
                 <thead><tr><th>Team</th><th class="num">Wins / season</th>
                   <th class="num">95% interval</th></tr></thead>
