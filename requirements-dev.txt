@@ -9,3 +9,4 @@ pyarrow
 joblib
 plotly
 pytest
+python-pptx  # only for make_ppt.py, which builds the slide decks

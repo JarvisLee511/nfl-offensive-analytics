@@ -13,7 +13,8 @@ import json
 import numpy as np
 import pandas as pd
 
-from src.config import DATA, DOCS, OUTPUTS, REPORT_SEASONS
+from src.config import (DATA, DOCS, OUTPUTS, REPORT_SEASONS, TEAM_BOOTSTRAP_DRAWS,
+                        TEST_SEASON, VAL_SEASON)
 
 REPO = "https://github.com/JarvisLee511/nfl-offensive-analytics"
 
@@ -28,10 +29,27 @@ def facts() -> dict:
     conv = json.loads((OUTPUTS / "metrics_conversion.json").read_text())
     wp = json.loads((OUTPUTS / "metrics_winprob.json").read_text())
     fgm = json.loads((OUTPUTS / "metrics_field_goal.json").read_text())
+    pm = json.loads((OUTPUTS / "metrics_punt.json").read_text())
     seasons = g.season.nunique()
 
     top = sit.iloc[0]
     grid = pd.read_csv(OUTPUTS / "behaviour_grid_rate.csv", index_col=0)
+    halves = (pd.read_csv(OUTPUTS / "behaviour_trend_by_half.csv")
+              .pivot(index="season", columns="half", values="go_rate"))
+    drift = pd.read_csv(OUTPUTS / "field_goal_drift.csv").set_index(["band", "era"]).observed
+
+    # One fitting window for all four models. The unpacking fails if they differ,
+    # because the page states a single span.
+    (fit_first, fit_last), = {tuple(m["fit_seasons"]) for m in (conv, fgm, pm, wp)}
+
+    # The graded window overlaps that fit, so the headline is also reported on
+    # each side of the line.
+    by_season = g.groupby("season").agg(cost=("wp_cost", "sum"))
+    seen = g[g.season <= fit_last]
+    unseen = g[g.season > fit_last]
+
+    # A yard or two to go in a team's own half.
+    own_short = g[(g.yardline_100 > 50) & (g.ydstogo <= 2)]
 
     return {
         "g": g, "trend": trend, "sit": sit, "margins": margins, "teams": teams,
@@ -47,6 +65,25 @@ def facts() -> dict:
         "coin_flip_share": float(margins.loc[margins.band == "under 1pp", "share"].iloc[0]),
         "clear_share": float(margins.loc[margins.band.isin(["3-10pp", "over 10pp"]),
                                          "share"].sum()),
+        "flip_share_of_disagreements": float(
+            margins.loc[margins.band == "under 1pp", "n"].iloc[0]
+            / margins.loc[margins.band != "optimal", "n"].sum()),
+        "top_share": float(top.total_cost / g.wp_cost.sum()),
+        "fit_first": fit_first, "fit_last": fit_last,
+        "fit_plays": wp["sample"]["train"]["plays"],
+        "fit_games": wp["sample"]["train"]["games"],
+        "opp_first": float(halves.opp.iloc[0]), "opp_last": float(halves.opp.iloc[-1]),
+        "own_first": float(halves.own.iloc[0]), "own_last": float(halves.own.iloc[-1]),
+        "own_short_coach": float((own_short.choice == "go").mean()),
+        "own_short_model": float((own_short.recommended == "go").mean()),
+        "seen_span": f"{seen.season.min()}–{seen.season.max()}",
+        "seen_wins": float(by_season.cost.loc[:fit_last].mean()),
+        "seen_agree": float(seen.agreed.mean()),
+        "unseen_span": f"{unseen.season.min()}–{unseen.season.max()}",
+        "unseen_wins": float(by_season.cost.loc[fit_last + 1:].mean()),
+        "unseen_agree": float(unseen.agreed.mean()),
+        "fg_long_early": float(drift["51-60", "2015-2019"]),
+        "fg_long_late": float(drift["51-60", "2023-2024 (held out)"]),
         "short_own": float(grid.loc["1", "own 21-40"]),
         "short_opp": float(grid.loc["1", "opp 21-40"]),
         "down4_coef": conv["down4_effect"]["inference"]["logit_coef"],
@@ -111,23 +148,25 @@ def build() -> None:
         stage("1.0", "The behaviour", "A decade of getting braver, and where it stopped",
               f"""<p>Between {f['first_season']} and {f['last_season']} the share of fourth downs
               a team went for rose from {f['go_first']:.1%} to {f['go_last']:.1%} — a
-              {f['go_growth']:.0%} increase. It stopped rising around 2020.</p>
-              <p>The aggression is not spread evenly across the field. On fourth-and-1 teams go
-              <strong>{f['short_opp']:.0f}%</strong> of the time inside the opponent's 40 and
-              <strong>{f['short_own']:.0f}%</strong> from their own 21-40. Same distance, same
+              {f['go_growth']:.0%} increase. It stopped rising around 2020. Both sides of midfield
+              moved: from {f['opp_first']:.1%} to {f['opp_last']:.1%} in the opponent's half, and
+              from {f['own_first']:.1%} to {f['own_last']:.1%} in a team's own.</p>
+              <p>The two halves are still far apart. On fourth-and-1 in {min(REPORT_SEASONS)}–{max(REPORT_SEASONS)}
+              teams went <strong>{f['short_opp']:.0%}</strong> of the time from the opponent's 21-40
+              and <strong>{f['short_own']:.0%}</strong> from their own 21-40. Same distance, same
               one yard, opposite behaviour. Everything below is an attempt to find out which of
               those two numbers is wrong.</p>
-              <div class="table-wrap"><table>
+              <div class="table-wrap" role="region" aria-label="Go-for-it rate by season"><table>
                 <thead><tr><th>Season</th><th class="num">Fourth downs</th>
-                  <th class="num">Went for it</th><th></th></tr></thead>
+                  <th class="num">Went for it</th><th><span class="sr">The same rate as a bar</span></th></tr></thead>
                 <tbody>{trend_rows}</tbody>
                 <caption>Regular season only. Bars are scaled to 25%.</caption>
               </table></div>"""),
 
         stage("2.0", "Component one", "How often a team actually converts",
               f"""<p>A logistic model on splines in yards-to-go and field position, fitted on
-              every third- and fourth-down run or pass since {f['first_season']}. Test-season log
-              loss {f['conv_ll']:.4f}, AUC {f['conv_auc']:.3f}.</p>
+              every third- and fourth-down run or pass from {f['fit_first']} to {f['fit_last']}.
+              Test-season log loss {f['conv_ll']:.4f}, AUC {f['conv_auc']:.3f}.</p>
               <p>Third downs are in the sample on purpose. Coaches choose which fourth downs to
               go for, so a model fitted on those alone risks learning <em>conversion rate given a
               coach liked the look</em>. The raw numbers seem to confirm the worry: fourth-down
@@ -142,17 +181,17 @@ def build() -> None:
         stage("3.0", "Components two and three", "The kick, and where the punt lands",
               f"""<p>Field goals: a spline logistic in kick distance with older seasons
               down-weighted, because the target is not stationary. Attempts from 51-60 yards went
-              from 61.5% in 2015-2019 to 70.0% in 2023-2024 while everything inside 30 yards sat
-              flat. Test log loss {f['fg_ll']:.4f}.</p>
+              from {f['fg_long_early']:.1%} in 2015-2019 to {f['fg_long_late']:.1%} in 2023-2024 while
+              everything inside 30 yards sat flat. Test log loss {f['fg_ll']:.4f}.</p>
               <p>It still under-predicts by {f['fg_gap']:.1f} points on the test season, and the
               miss is concentrated at long range — so the engine will be biased <em>against</em>
               the 50-yard attempt. That bias runs in the same direction as this page's
               conclusion, which is exactly why it gets tested rather than mentioned: see 7.0.</p>
               <p>Punts are not a number but a distribution. The engine needs the spread as well as
               the mean because win probability bends sharply near both goal lines, and the outcome
-              has a genuine lump in it — a touchback and a fair catch both put the ball on the
-              receiving team's 20. Modelled as a kernel-weighted empirical distribution in net
-              yards, with the touchback carried as its own point mass.</p>"""),
+              has a genuine lump in it — a touchback puts the ball on the receiving team's 20
+              wherever the punt was struck. Modelled as a kernel-weighted empirical distribution
+              in net yards, with the touchback carried as its own point mass.</p>"""),
 
         stage("4.0", "The currency", "Why win probability and not points",
               f"""<p>Expected points is the right unit for most of a football game and the wrong
@@ -160,17 +199,17 @@ def build() -> None:
               expected points says take the field goal; win probability says a field goal leaves
               you needing two scores in two minutes.</p>
               <p>So every branch is valued in win probability, from a monotone gradient-boosted
-              model fitted on {f['first_season']}–{f['last_season']}. Test log loss
+              model fitted on {f['fit_first']}–{f['fit_last']}. Test log loss
               {f['wp_ll']:.4f} against {f['wp_base']:.4f} for a home-field-only baseline, AUC
               {f['wp_auc']:.3f}.</p>
-              <p class="muted">The honest sample size is not the 388,000 plays it was fitted on.
-              Every play in a game shares one label, so the effective sample is closer to the
-              number of games — about 272 a season. Model selection was done with grouped
+              <p class="muted">The honest sample size is not the {round(f['fit_plays'], -3):,} plays
+              it was fitted on. Every play in a game shares one label, so the effective sample is
+              closer to the number of games, {f['fit_games']:,}. Model selection was done with grouped
               cross-validation on game id for that reason, and every interval quoted here is a
               game-level bootstrap.</p>"""),
 
         stage("5.0", "The engine", "Three branches, one comparison",
-              """<p>For any fourth down the engine values all three choices and reports the gap
+              f"""<p>For any fourth down the engine values all three choices and reports the gap
               between the best one and the one the coach took.</p>
               <p><strong>Go</strong> is the conversion probability times the win probability of a
               first down at the new spot, plus its complement times the win probability of handing
@@ -181,7 +220,7 @@ def build() -> None:
               the value at its mean.</p>
               <p class="muted">There are two implementations: a readable one that handles a single
               state and is covered by tests pinning every sign convention, and a vectorised one
-              that makes 15,545 decisions tractable. A test runs real fourth downs through both
+              that makes {f['n_fourth']:,} decisions tractable. A test runs real fourth downs through both
               and requires them to agree — a rewrite is exactly where a sign convention quietly
               stops matching.</p>"""),
 
@@ -198,13 +237,14 @@ def build() -> None:
               the model agrees with the coach {f['agree']:.0%} of the time. The disagreements
               total <strong>{f['league_per_season']:.0f} wins a season across the league</strong>,
               or {f['per_team']:.2f} per team.</p>
-              <p>Almost all of it sits in one place. On <strong>{f['top'].distance} to go from
-              {f['top'].spot}</strong> — {int(f['top'].n):,} decisions — coaches go
-              {f['top'].coach_go_rate:.0%} of the time and the model says
-              {f['top'].model_go_rate:.0%}. That single cell is worth
-              {f['top'].cost_per_season:.2f} wins a season. It is the same asymmetry stage 1.0
-              opened with, and the model's answer is that the near-side number is the wrong one.</p>
-              <div class="table-wrap"><table>
+              <p>The largest single piece is short yardage on the near side of midfield. On
+              <strong>{f['top'].distance} to go from {f['top'].spot}</strong> —
+              {int(f['top'].n):,} decisions — coaches go {f['top'].coach_go_rate:.0%} of the time and
+              the model says {f['top'].model_go_rate:.0%}. That one cell is worth
+              {f['top'].cost_per_season:.2f} wins a season, {f['top_share']:.0%} of the total. It is
+              the same asymmetry stage 1.0 opened with, and the model's answer is that the near-side
+              number is the wrong one.</p>
+              <div class="table-wrap" role="region" aria-label="Where the disagreements are"><table>
                 <thead><tr><th>Distance</th><th>Spot</th><th class="num">n</th>
                   <th class="num">Coach goes</th><th class="num">Model says go</th>
                   <th class="num">Wins / season</th></tr></thead>
@@ -219,7 +259,7 @@ def build() -> None:
               disagreements are worth very little: {f['coin_flip_share']:.0%} of all decisions are
               disagreements worth under a single point of win probability, and only
               {f['clear_share']:.0%} are worth more than three.</p>
-              <div class="table-wrap"><table>
+              <div class="table-wrap" role="region" aria-label="How much each decision gave up"><table>
                 <thead><tr><th>Win probability given up</th><th class="num">Decisions</th>
                   <th class="num">Share</th></tr></thead>
                 <tbody>{margin_rows}</tbody>
@@ -229,10 +269,16 @@ def build() -> None:
               <p>The field-goal model is known to under-rate long attempts, which biases the
               engine toward going for it — the direction of this page's conclusion. Re-grading with
               every field goal handed an extra {f['fg_bump_pp']:.0f} points of make probability, far
-              more than the measured error, moves the share of go recommendations from
+              more than the average error in stage 3.0, moves the share of go recommendations from
               {f['go_share_before']:.1%} to {f['go_share_after']:.1%} and leaves
               {f['fg_bump_still_go']:.0%} of the field goals coaches actually kicked still called as
               go. The conclusion is not an artefact of that bias.</p>
+              <p>The other way to flatter a model is to grade it on seasons it has seen. These were
+              fitted on {f['fit_first']}–{f['fit_last']}, so the first two graded seasons are not new to
+              them. In {f['seen_span']} the disagreements are worth {f['seen_wins']:.1f} wins a season
+              and the model agrees with the coach {f['seen_agree']:.0%} of the time. In
+              {f['unseen_span']}, which no model was fitted on, it is {f['unseen_wins']:.1f} wins and
+              {f['unseen_agree']:.0%}. The finding does not come from the overlap.</p>
 
               <h3>The league table is softer than it looks</h3>
               <p>A team-season is only a few dozen live fourth downs, so these totals carry real
@@ -241,11 +287,11 @@ def build() -> None:
               least conservative teams do separate — but of the {f['team_pairs']}
               pairs of teams, {f['team_pairs_overlap']} have overlapping intervals. This table
               supports "these four teams differ from those four", not a ranking.</p>
-              <div class="table-wrap"><table>
+              <div class="table-wrap" role="region" aria-label="Most and least conservative teams"><table>
                 <thead><tr><th>Team</th><th class="num">Wins / season</th>
                   <th class="num">95% interval</th></tr></thead>
                 <tbody>{team_rows}</tbody>
-                <caption>Top five and bottom five. Bootstrap over decisions, 2,000 resamples.</caption>
+                <caption>Top five and bottom five. Bootstrap over games, {TEAM_BOOTSTRAP_DRAWS:,} resamples.</caption>
               </table></div>"""),
     ])
 
@@ -253,11 +299,14 @@ def build() -> None:
         stages=stages,
         repo=REPO,
         seasons=f"{min(REPORT_SEASONS)}–{max(REPORT_SEASONS)}",
-        fit_first=f["first_season"], fit_last=f["last_season"],
+        fit_first=f["fit_first"], fit_last=f["fit_last"],
+        val_season=VAL_SEASON, test_season=TEST_SEASON,
+        own_short_coach=f"{f['own_short_coach']:.0%}",
+        own_short_model=f"{f['own_short_model']:.0%}",
         n_fourth=f"{f['n_fourth']:,}",
         go_first=f"{f['go_first']:.1%}", go_last=f"{f['go_last']:.1%}",
         go_growth=f"{f['go_growth']:.0%}",
-        short_own=f"{f['short_own']:.0f}", short_opp=f"{f['short_opp']:.0f}",
+        short_own=f"{f['short_own']:.0%}", short_opp=f"{f['short_opp']:.0%}",
         agree=f"{f['agree']:.0%}",
         league=f"{f['league_per_season']:.0f}",
         per_team=f"{f['per_team']:.2f}",
@@ -290,7 +339,7 @@ CALCULATOR = """<div class="calc">
     <div class="field"><label for="clock">Clock</label><select id="clock"></select></div>
   </div>
   <div class="calc__out">
-    <p class="verdict" id="verdict">Loading the surface&hellip;</p>
+    <p class="verdict" id="verdict" aria-live="polite">Loading the surface&hellip;</p>
     <div class="bars" id="bars"></div>
   </div>
 </div>"""
@@ -300,27 +349,18 @@ TEMPLATE = r"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fourth Down — what the model says, and what coaches do</title>
 <meta name="description" content="A win-probability model for every fourth down in the NFL,
-{seasons}, built from three components fitted on ten seasons of play-by-play. Coaches give up
-about {league} wins a season, and almost all of it is short yardage on their own side of the field.">
+{seasons}, built from three components fitted on play-by-play from {fit_first}–{fit_last}. Coaches
+give up about {league} wins a season, and the largest single piece is short yardage on their own side
+of the field.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%23F4F1E7%22/><text y=%22.86em%22 x=%2250%22 text-anchor=%22middle%22 font-size=%2296%22 font-weight=%22900%22 font-family=%22Helvetica,Arial%22 fill=%22%231E3FFF%22>4</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
-/* Hallmark · macrostructure: Narrative Workflow · knobs: stages=7 numbered, divider=cobalt block
- *   carrying the stage numeral, reveal=none (the page is a document, not a demo), CTA=the
- *   calculator at stage 6 rather than a link · theme: pentagram · nav: none · footer: Ft1
- * Hallmark · pre-emit critique: P5 H5 E4 S5 R4 V5
- * Hallmark · contrast: pass (40-41), computed — cobalt #1E3FFF on cream #F4F1E7 is 5.79,
- *   cream on a cobalt block is 5.79, ink 16.35, muted 6.15, brick 5.07.
- * Hallmark · slop: pass (42-45) · honest: pass (46 — every figure is read out of outputs/ at
- *   build time, none typed into the template) · chrome: pass (47) · tokens: pass (48)
- *   · responsive: pass (49) · mobile: pass (34, 49, 50-57) · icons: pass (30)
- *
- * Why not the recipe I first picked: bloomberg-businessweek-turley says outright that it is for
- * editorial content and not for utility, and half this page is a calculator. Pentagram carries a
- * strong argument and a tool in the same voice, and its numbered colour blocks are what the
- * numbered-stage structure wanted anyway. One grotesque throughout, as the recipe requires.
+/* The page is a document, not a demo: numbered stages, each opened by a cobalt block carrying the
+ * numeral, and a working calculator at stage 6 where a call to action would go.
+ * Contrast, computed: cobalt #1E3FFF on cream #F4F1E7 is 5.79, cream on a cobalt block is 5.79,
+ * ink 16.35, muted 6.15, brick 5.07. One grotesque throughout.
  */
 :root {{
   --color-cream:  #F4F1E7;
@@ -331,8 +371,8 @@ about {league} wins a season, and almost all of it is short yardage on their own
   --color-rule:   #D8D3C2;
   --color-hover:  #EBE7D9;   /* cream, one step down — the select's hover state */
 
-  /* One grotesque throughout, as the recipe requires. Schibsted Grotesk was the
-     first pick and was dropped after measuring it: its period carries a 48px
+  /* One grotesque throughout. Schibsted Grotesk was the first pick and was
+     dropped after measuring it: its period carries a 48px
      advance at 76px against Arial's 25px, so every full stop and comma on the
      page read as though a space had been typed before it. On a page where type
      is the only graphic that is not a detail. */
@@ -340,9 +380,9 @@ about {league} wins a season, and almost all of it is short yardage on their own
 
   --text-2xs: .6875rem; --text-xs: .8125rem; --text-s: .9375rem; --text-m: 1.0625rem;
   --text-l: 1.5rem; --text-xl: 2.25rem; --text-2xl: 3rem;
-  /* Pentagram wants the headline enormous; gate 44 wants the eyebrow, headline,
-     lede and byline all visible at 1280x800. This is the largest clamp that
-     satisfies both — three lines of display, with the lede still above the fold. */
+  /* The headline should be enormous, and the eyebrow, headline, lede and byline
+     should all be visible at 1280x800. This is the largest clamp that does both —
+     three lines of display, with the lede still above the fold. */
   --text-3xl: clamp(2.25rem, 6.5vw, 4.75rem);
 
   --space-2xs: .25rem; --space-xs: .5rem; --space-s: 1rem; --space-m: 1.5rem;
@@ -385,7 +425,8 @@ body {{
 .topline dt {{ font-size: var(--text-2xs); font-weight: 500; letter-spacing: .14em;
   text-transform: uppercase; color: var(--color-muted); }}
 .topline dd {{ font-size: var(--text-2xl); font-weight: 900; letter-spacing: -.04em; line-height: 1; }}
-.topline .note {{ font-size: var(--text-xs); color: var(--color-muted); margin-block-start: var(--space-2xs); }}
+.topline .note {{ font-size: var(--text-xs); font-weight: 400; letter-spacing: 0; line-height: 1.5;
+  color: var(--color-muted); margin-block-start: var(--space-2xs); }}
 
 /* --- numbered stages: the divider is a cobalt block carrying the numeral --- */
 .stage {{ margin-block-start: var(--space-2xl); }}
@@ -407,6 +448,7 @@ strong {{ font-weight: 700; }}
 
 /* --- tables read as magazine spreads, not UI --- */
 .table-wrap {{ overflow-x: auto; margin-block-start: var(--space-m); }}
+.table-wrap:focus-visible {{ outline: 2px solid var(--color-cobalt); outline-offset: 2px; }}
 table {{ width: 100%; border-collapse: collapse; font-size: var(--text-s); }}
 th, td {{ padding: var(--space-2xs) var(--space-xs); text-align: left;
   border-block-end: 1px solid var(--color-rule); white-space: nowrap; }}
@@ -414,6 +456,7 @@ th {{ font-size: var(--text-2xs); font-weight: 500; letter-spacing: .1em;
   text-transform: uppercase; color: var(--color-muted); border-block-end-color: var(--color-ink); }}
 td.num, th.num {{ text-align: right; }}
 .bar {{ display: block; height: .7rem; background: var(--color-cobalt); }}
+.sr {{ position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }}
 caption {{ caption-side: bottom; text-align: left; font-size: var(--text-xs);
   color: var(--color-muted); padding-block-start: var(--space-xs); max-width: var(--measure); }}
 
@@ -467,32 +510,36 @@ a:active {{ color: var(--color-brick); }}
 
 <header class="masthead">
   <p class="masthead__meta">NFL &middot; {seasons} &middot; {n_fourth} fourth downs</p>
-  <h1>Coaches got braver.<br>Just not on <em>their own half</em>.</h1>
-  <p class="lede">Fourth-down aggression rose {go_growth} in a decade. Almost none of it
-     reached the near side of midfield — and that is where a win-probability model says
-     the remaining money is.</p>
-  <p class="byline">Three probability models fitted on ten seasons of play-by-play
-     ({fit_first}–{fit_last}), wired to a win-probability model and run over every fourth down in
+  <h1>Coaches got braver.<br>Just not enough in <em>their own half</em>.</h1>
+  <p class="lede">Fourth-down aggression rose {go_growth} in a decade, on both sides of midfield.
+     But with a yard or two to go in their own half, teams still go for it only
+     {own_short_coach} of the time, where a win-probability model says {own_short_model}.</p>
+  <p class="byline">Three probability models fitted on play-by-play from {fit_first}–{fit_last},
+     wired to a win-probability model and run over every fourth down in
      {seasons}. <a href="{repo}">Method, code and the numbers behind every figure</a>.</p>
 </header>
 
+<main>
 <dl class="topline">
   <div><dt>Coach and model agree</dt><dd>{agree}</dd>
-    <p class="note">on {n_fourth} decisions</p></div>
+    <dd class="note">on {n_fourth} decisions</dd></div>
   <div><dt>Win probability given up</dt><dd>{league}</dd>
-    <p class="note">wins a season across the league, {per_team} per team</p></div>
-  <div><dt>Of the disagreements</dt><dd>{coin}</dd>
-    <p class="note">are worth under one point — a coin flip, not a mistake</p></div>
+    <dd class="note">wins a season across the league, {per_team} per team</dd></div>
+  <div><dt>Too close to call</dt><dd>{coin}</dd>
+    <dd class="note">of decisions are disagreements worth under one point — a coin flip, not a mistake</dd></div>
 </dl>
 
 <hr class="hairline">
 
 {stages}
+</main>
 
 <footer>
   Play-by-play from <a href="https://github.com/nflverse">nflverse</a>, regular season only.
-  Models fitted on {fit_first}–{fit_last} and graded on {seasons}; nothing is fitted on the season
-  it is scored against. nflverse ships its own win-probability and expected-points columns —
+  Models fitted on {fit_first}–{fit_last}, validated on {val_season} and tested on {test_season}: every
+  test score quoted above is from {test_season}. The graded window, {seasons}, overlaps the fit in its
+  first two seasons, and stage 7.0 gives the result on each side of that line.
+  nflverse ships its own win-probability and expected-points columns —
   they are excluded from the fitting here on purpose, so the three component models and the
   win-probability model are this project's own. Built by Che-Wei (Jarvis) Lee &middot;
   <a href="{repo}">source</a> &middot; <a href="dashboard.html">the volume-and-efficiency
@@ -504,27 +551,41 @@ a:active {{ color: var(--color-brick); }}
 const META_URL = "data/surface.json", BIN_URL = "data/surface.bin";
 const el = (id) => document.getElementById(id);
 
-Promise.all([fetch(META_URL).then(r => r.json()),
-             fetch(BIN_URL).then(r => r.arrayBuffer())])
-  .then(([meta, buf]) => setup(meta, new Uint8Array(buf)));
+const load = (url, as) => fetch(url).then(r => {{
+  if (!r.ok) throw new Error(`${{url}} ${{r.status}}`);
+  return r[as]();
+}});
+Promise.all([load(META_URL, "json"), load(BIN_URL, "arrayBuffer")])
+  .then(([meta, buf]) => setup(meta, new Uint8Array(buf)), () => {{
+    el("verdict").innerHTML = `The lookup did not load<small>Refresh the page to try again.</small>`;
+  }});
+
+// A table that scrolls sideways has to be reachable from the keyboard.
+const wraps = document.querySelectorAll(".table-wrap");
+const reach = () => wraps.forEach(w => {{
+  if (w.scrollWidth > w.clientWidth + 1) w.tabIndex = 0; else w.removeAttribute("tabindex");
+}});
+reach();
+addEventListener("resize", reach);
 
 function setup(meta, blob) {{
   const [nD, nY, nS, nT] = meta.shape;
   const plane = nD * nY * nS * nT;
   const at = (p, d, y, s, t) => blob[p * plane + ((d * nY + y) * nS + s) * nT + t];
 
-  const fill = (id, values, label) => {{
+  const fill = (id, values, label, keep = () => true) => {{
     el(id).innerHTML = values.map((v, i) =>
-      `<option value="${{i}}">${{label(v)}}</option>`).join("");
+      keep(v) ? `<option value="${{i}}">${{label(v)}}</option>` : "").join("");
   }};
   fill("togo", meta.ydstogo, v => `${{v}} to go`);
-  fill("yard", meta.yardline_100, v => v <= 50 ? `opponent ${{v}}` : `own ${{100 - v}}`);
+  fill("yard", meta.yardline_100,
+       v => v === 50 ? "midfield" : v < 50 ? `opponent ${{v}}` : `own ${{100 - v}}`);
   fill("score", meta.score_differential,
        v => v === 0 ? "tied" : (v > 0 ? `up ${{v}}` : `down ${{-v}}`));
   fill("clock", meta.game_seconds_remaining, v => {{
     const m = Math.floor(v / 60);
     return v >= 1800 ? `${{Math.round(v / 60)}} min left (1st half)` : `${{m}} min left`;
-  }});
+  }}, v => v >= 120);          // timeouts are fixed, so the last two minutes stay out
 
   // a live-ish default: fourth and one from your own 32, tied, mid-game
   el("togo").value = meta.ydstogo.indexOf(1);

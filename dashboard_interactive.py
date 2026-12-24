@@ -71,26 +71,16 @@ disagree about who was good.">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700&display=swap" rel="stylesheet">
 <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
 <style>
-/* Hallmark · macrostructure: Split Studio · knobs: pairing=volume|efficiency (the page's actual
- *   argument, so the diptych carries meaning rather than decoration), direction=alternating per row,
- *   gutter=drawn-hairline (Vignelli's visible grid), chip=none (nothing to click through to)
- *   · theme: vignelli-swiss-helvetica · nav: none (single scrolling document) · footer: Ft1
- * Hallmark · pre-emit critique: P5 H5 E4 S4 R5 V5
- * Hallmark · contrast: pass (40-41) — computed, not eyeballed.
- * Hallmark · slop: pass (42-45) · honest: pass (46 — every figure computed in the build script)
- *   · chrome: pass (47) · tokens: pass (48) · responsive: pass (49) · mobile: pass (34, 49, 50-57)
+/* Volume on one side, efficiency on the other: the pairing is the page's argument, so it is the
+ * layout too, alternating per row on a drawn hairline grid.
+ *   - Ground and ink are near-values tinted a trace toward the accent, not pure white and black.
+ *   - The accent red is #D41C16 rather than the classic #E2231A, which scores 4.45 on this ground
+ *     and fails 4.5:1 as text on the page and as near-white text on the bar. #D41C16 clears both
+ *     at 5.02.
+ *   - Cool gray #8A8A8A scores 3.28 — fine for chart marks, not for label text, so label text uses
+ *     #6B6968 (5.19) and #8A8A8A is confined to chart geometry.
  *
- * Three documented departures from the recipe, all forced by the universal gates:
- *   - Vignelli specifies #000 / #FFF. Gate 7 forbids pure black or white as a base, so the ground
- *     and ink are near-values tinted a trace toward the accent (gate 22 wants non-zero chroma).
- *   - The accent red is #D41C16, not Vignelli's #E2231A: the original scores 4.45 on this ground,
- *     which fails 4.5:1 both as text on the page and as near-white text on the bar. #D41C16 clears
- *     both at 5.02.
- *   - The recipe's cool gray #8A8A8A scores 3.28 — fine for chart marks, not for label text, so
- *     label text uses #6B6968 (5.19) and #8A8A8A is confined to chart geometry.
- *
- * One accent, and positions are faceted rather than colour-coded: four category colours would be
- * three more than the recipe allows, and "hierarchy by size, not colour" is the whole point.
+ * One accent, and positions are faceted rather than colour-coded: hierarchy by size, not colour.
  */
 :root {
   --color-ground:      #FAF9F8;
@@ -106,7 +96,7 @@ disagree about who was good.">
      CJK fallback declared so any Chinese renders in 微軟正黑體, not PMingLiU. */
   --font-body: "Helvetica Neue", Helvetica, "Archivo", "Microsoft JhengHei", "微軟正黑體", sans-serif;
 
-  /* Vignelli's scale, on an 8px baseline grid */
+  /* Type scale on an 8px baseline grid */
   --text-2xs: 0.6875rem; --text-xs: 0.75rem;  --text-s: 0.875rem;
   --text-m:   1rem;      --text-l:  1.5rem;   --text-xl: 2rem;
   --text-2xl: 3rem;      --text-3xl: 4.5rem;
@@ -187,7 +177,8 @@ h1, h2, h3 { font-weight: 700; line-height: 1.04; overflow-wrap: anywhere; min-w
   letter-spacing: -0.04em;
   color: var(--color-rule);
 }
-/* Index numeral and heading stack in one column — gate 54 */
+.row__index::before { content: attr(data-n); }   /* decoration, so it is not page text */
+/* Index numeral and heading stack in one column */
 .row__title { font-size: var(--text-2xl); letter-spacing: -0.03em; margin-block-start: var(--space-2xs); }
 .row__lede {
   max-width: var(--measure);
@@ -235,7 +226,7 @@ h1, h2, h3 { font-weight: 700; line-height: 1.04; overflow-wrap: anywhere; min-w
 }
 .field select {
   appearance: none;
-  height: 2.75rem;                       /* one shared control height — gate 39 */
+  height: 2.75rem;                       /* one shared control height */
   min-width: 9rem;
   padding: 0 var(--space-s);
   background: var(--color-ground);
@@ -314,8 +305,10 @@ a:active { color: var(--color-ink); }
   </div>
 </header>
 
+<main>
+
 <section class="row">
-  <p class="row__index">01</p>
+  <p class="row__index" data-n="01" aria-hidden="true"></p>
   <h2 class="row__title">Passing</h2>
   <p class="row__lede">Total yards rewards volume and a healthy season. EPA asks whether those yards
      moved the game — down, distance and field position included.</p>
@@ -335,7 +328,7 @@ a:active { color: var(--color-ink); }
 </section>
 
 <section class="row row--flip">
-  <p class="row__index">02</p>
+  <p class="row__index" data-n="02" aria-hidden="true"></p>
   <h2 class="row__title">Rushing</h2>
   <p class="row__lede">Carries are a coaching decision as much as a talent signal, so yards per carry
      is the check on the yardage table.</p>
@@ -354,7 +347,7 @@ a:active { color: var(--color-ink); }
 </section>
 
 <section class="row">
-  <p class="row__index">03</p>
+  <p class="row__index" data-n="03" aria-hidden="true"></p>
   <h2 class="row__title">Receiving</h2>
   <p class="row__lede">Targets are opportunity. The scatter separates receivers who earned their
      yardage from receivers who were simply thrown at often.</p>
@@ -373,7 +366,7 @@ a:active { color: var(--color-ink); }
 </section>
 
 <section class="row row--flip">
-  <p class="row__index">04</p>
+  <p class="row__index" data-n="04" aria-hidden="true"></p>
   <h2 class="row__title">The league</h2>
   <p class="row__lede">Both halves of the same four seasons: how the balance of the offence sat, and
      how far apart the two rankings actually fall.</p>
@@ -392,6 +385,8 @@ a:active { color: var(--color-ink); }
   </div>
 </section>
 
+</main>
+
 <footer>
   Data: <a href="https://github.com/nflverse">nflverse</a> public player-stats releases, regular
   season only. Aggregated from __RECORD_COUNT__ player-weeks; rate statistics are recomputed from
@@ -405,7 +400,7 @@ const DATA = __RECORDS__;
 const TREND = __TREND__;
 
 /* One accent. Positions are faceted by control, not encoded in colour: four
-   category colours would be three more than this recipe allows. */
+   category colours would be three more than the page needs. */
 const token = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const INK = token("--color-ink"), ACCENT = token("--color-accent"),
       MARK = token("--color-mark"), RULE = token("--color-rule"),

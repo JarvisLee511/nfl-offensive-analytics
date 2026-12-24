@@ -10,18 +10,23 @@ DOCS = ROOT / "docs"
 for _d in (DATA_RAW, DATA, OUTPUTS):
     _d.mkdir(parents=True, exist_ok=True)
 
-# Ten seasons to fit on, four to report on. The reporting window matches the
-# existing dashboard; the fitting window is wider because the models need the
+# Ten seasons of data, four to report on. The reporting window matches the
+# existing dashboard; the data window is wider because the models need the
 # volume and because fourth-down aggression rose sharply between 2017 and 2021 —
 # a trend that is invisible inside 2021-2024, where the go rate is flat at ~20%.
 FIT_SEASONS = list(range(2015, 2025))
 REPORT_SEASONS = [2021, 2022, 2023, 2024]
 
 # Time-based split, same discipline as the MLB project: never validate on a
-# season the model has seen.
+# season the model has seen. The reporting window is a different thing and does
+# overlap the fit, in 2021 and 2022, so the report also gives its headline number
+# for the two seasons no model was fitted on.
 TRAIN_END = 2022
 VAL_SEASON = 2023
 TEST_SEASON = 2024
+
+# Resamples behind each team's interval in the league table.
+TEAM_BOOTSTRAP_DRAWS = 2000
 
 PBP_URL = ("https://github.com/nflverse/nflverse-data/releases/download/pbp/"
            "play_by_play_{season}.parquet")

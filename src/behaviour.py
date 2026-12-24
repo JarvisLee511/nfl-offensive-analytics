@@ -5,18 +5,20 @@ decision model answers. Two facts come out of it:
 
   - Fourth-down aggression rose 61% between 2015 and 2024, and then stopped
     rising around 2020. A four-season window cannot see this at all, which is
-    why the models are fitted on ten.
-  - The aggression is almost entirely in the opponent's half. On fourth-and-1
-    teams go 82-84% of the time inside the opponent's 40 and 39% from their own
-    21-40 — same distance, wildly different behaviour.
+    why the trend is read over ten.
+  - Both halves of the field moved — 20% to 29% in the opponent's half, 6% to 11%
+    in a team's own — and they are still far apart. On fourth-and-1 teams go
+    82-84% of the time inside the opponent's 40 and 39% from their own 21-40:
+    same distance, wildly different behaviour.
 
-The second fact is the one worth modelling: the ~470 fourth-and-1s a year from a
-team's own 21-40 are where the model and the coaches disagree most.
+The second fact is the one worth modelling: short yardage from a team's own 21-40
+is where the largest single disagreement between the model and the coaches sits.
 
     python -m src.behaviour
 """
 from __future__ import annotations
 
+import numpy as np
 import pandas as pd
 
 from src.config import DATA, OUTPUTS, REPORT_SEASONS
@@ -41,6 +43,19 @@ def trend(pbp_fourth_downs: pd.DataFrame) -> pd.DataFrame:
     """Go-for-it rate by season. Needs the full fitting window, not just the
     reporting window, or the trend is invisible."""
     return (pbp_fourth_downs.groupby("season")
+            .agg(fourth_downs=("go", "size"), go_rate=("go", "mean"))
+            .reset_index())
+
+
+def trend_by_half(pbp_fourth_downs: pd.DataFrame) -> pd.DataFrame:
+    """The same trend split at midfield.
+
+    The tempting reading of the field-position grid is that a team's own half
+    never moved. It did, and by more in relative terms, so the split is computed
+    here rather than inferred from a grid that has no years in it.
+    """
+    half = np.where(pbp_fourth_downs["yardline_100"] > 50, "own", "opp")
+    return (pbp_fourth_downs.assign(half=half).groupby(["season", "half"])
             .agg(fourth_downs=("go", "size"), go_rate=("go", "mean"))
             .reset_index())
 
@@ -86,7 +101,13 @@ def main() -> None:
     for _, r in t.iterrows():
         print(f"  {int(r.season)}  {int(r.fourth_downs):5,d}  {r.go_rate:5.1%}")
     print(f"  2015 -> 2024: {t.go_rate.iloc[0]:.1%} -> {t.go_rate.iloc[-1]:.1%} "
-          f"({t.go_rate.iloc[-1] / t.go_rate.iloc[0] - 1:+.0%} relative)\n")
+          f"({t.go_rate.iloc[-1] / t.go_rate.iloc[0] - 1:+.0%} relative)")
+    h = trend_by_half(f4)
+    h.to_csv(OUTPUTS / "behaviour_trend_by_half.csv", index=False)
+    for half, name in (("opp", "opponent's half"), ("own", "own half")):
+        r = h[h.half == half].go_rate
+        print(f"  {name}: {r.iloc[0]:.1%} -> {r.iloc[-1]:.1%}")
+    print()
 
     rate, n = grid(d)
     rate.to_csv(OUTPUTS / "behaviour_grid_rate.csv")

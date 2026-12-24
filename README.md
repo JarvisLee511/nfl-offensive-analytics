@@ -12,23 +12,26 @@ decision calculator · **[dashboard](https://jarvislee511.github.io/nfl-offensiv
 
 ## The finding
 
-Fourth-down aggression rose **61%** between 2015 and 2024 — and then stopped. Almost none of that
-change reached a team's own half. On fourth-and-1 teams go for it **84%** of the time inside the
-opponent's 40 and **39%** from their own 21-40. Same one yard, opposite behaviour.
+Fourth-down aggression rose **61%** between 2015 and 2024, all of it by 2021 and on both sides of
+midfield: 20% to 29% in the opponent's half, 6% to 11% in a team's own. The two halves are still far
+apart. On fourth-and-1 teams go for it **84%** of the time from the opponent's 21-40 and **39%** from
+their own 21-40. Same one yard, opposite behaviour.
 
 Graded against a win-probability model, the model agrees with the coach on **65%** of 15,545
 fourth downs. The disagreements are worth **22 wins a season across the league** (0.69 per team),
 and the single largest pool is **fourth-and-1-or-2 from a team's own 21-40**: 682 decisions where
 coaches go 24% of the time and the model says 88%, worth **2.4 wins a season** on its own.
 
-Two things keep that honest:
+Three things keep that honest:
 
 - **16% of all decisions are disagreements worth less than one point of win probability** — a coin
   flip, not a mistake. Only 6% are worth more than three.
 - The field-goal model is known to under-rate long attempts, which biases the engine *toward*
   going for it. Re-grading with every field goal handed **eight extra points** of make probability —
-  far more than the measured error — still leaves 36% of the kicks coaches took called as go. The
-  conclusion is not an artefact of that bias.
+  far more than the average test-season error of 1.3 — still leaves 36% of the kicks coaches took
+  called as go. The conclusion is not an artefact of that bias.
+- The models were fitted on 2015–2022, so the first two graded seasons are not new to them. There the
+  disagreements are worth 23.1 wins a season. In 2023–2024, which no model was fitted on, it is 21.3.
 
 ## How it is built
 
@@ -42,8 +45,7 @@ expected-points columns; they are excluded from the fitting on purpose.
 | Punt | kernel-weighted empirical distribution over the opponent's field position | MAE 7.3 yd, CRPS 5.24 |
 | Win probability | monotone gradient boosting, 13 features | log loss 0.4688 vs 0.6915 baseline, AUC 0.845 |
 
-Fitted on 2015–2024, graded on 2021–2024, with a strict season split — nothing is fitted on the
-season it is scored against.
+Fitted on 2015–2022, validated on 2023 and tested on 2024: every score in the table is from 2024.
 
 **Third downs are in the conversion sample on purpose.** Coaches choose which fourth downs to go
 for, so fitting on those alone risks learning *conversion rate given a coach liked the look*. The
@@ -109,7 +111,7 @@ A portfolio-grade redesign of the original course dashboard — explicit DAX mea
 
 1. **Volume vs. efficiency diverge.** The raw-yardage leaders are not the EPA leaders — Lamar Jackson led passing EPA by rewarding down-and-distance value over total yards.
 2. **Elite dual-threat backs.** Saquon Barkley reached a 2,000-yard rushing season (2,005), one of only a handful in NFL history.
-3. **Target share drives receiving production**, but efficiency metrics (EPA, catch %) separate truly valuable receivers from high-volume ones.
+3. **Targets drive receiving production** (r = 0.95 with yards, among players with 20 or more in a season), but efficiency metrics (EPA, catch %) separate truly valuable receivers from high-volume ones.
 4. **The league is pass-first.** League-wide passing yards run ~2× rushing yards and stay stable across 2021–2024.
 
 Full notes: [`FINDINGS.md`](FINDINGS.md).

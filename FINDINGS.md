@@ -14,12 +14,12 @@
 ## Insights
 1. **Volume vs efficiency diverge.** The raw-yardage leaders are not the EPA leaders - e.g. Lamar Jackson led passing EPA, rewarding down-and-distance value over total yards.
 2. **Elite dual-threat backs.** Saquon Barkley reached a 2,000-yard rushing season (2,005), one of only a handful in NFL history.
-3. **Target share drives receiving production**, but efficiency metrics (EPA, catch %) separate truly valuable receivers from high-volume ones.
+3. **Targets drive receiving production** (r = 0.95 with yards, among players with 20 or more in a season), but efficiency metrics (EPA, catch %) separate truly valuable receivers from high-volume ones.
 4. **The league is pass-first.** Total passing yards run ~2x rushing yards league-wide and stay stable 2021-2024.
 
 ## Talking points (interview)
 - "I pulled ~22.6K player-week records from nflverse across four seasons, cleaned and aggregated them to season-player level, and engineered efficiency metrics (catch %, YPC, completion %, EPA)."
-- "I deliberately paired **volume** charts with **efficiency** charts (EPA, target share) so the dashboard answers *who produced the most* and *who was most efficient* - two different questions."
+- "I deliberately paired **volume** charts with **efficiency** charts (EPA, yards per carry) so the dashboard answers *who produced the most* and *who was most efficient* - two different questions."
 - "The biggest data-wrangling step was aggregating weekly box scores to season totals while keeping additive advanced metrics (EPA) correct and recomputing rate stats from totals."
 
 *Built by Che-Wei Lee - Python, pandas, Plotly - Data: nflverse.*

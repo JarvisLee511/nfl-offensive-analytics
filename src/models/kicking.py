@@ -31,9 +31,9 @@ here" will not have a wind reading, so it cannot be a feature.
 
 PUNT. Not a point estimate: a probability mass function over where the opponent
 takes over, because the decision engine needs the spread as well as the mean and
-because the outcome has a genuine point mass in it (a touchback and a fair catch
-both put the ball on the receiving team's 20). Estimated as a kernel-weighted
-empirical distribution, described where it is built.
+because the outcome has a genuine point mass in it (a touchback puts the ball on
+the receiving team's 20 wherever the punt was struck). Estimated as a
+kernel-weighted empirical distribution, described where it is built.
 """
 from __future__ import annotations
 

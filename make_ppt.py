@@ -30,6 +30,7 @@ from pptx.oxml.ns import qn
 from pptx.util import Inches, Pt
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from src.config import TEST_SEASON, VAL_SEASON  # noqa: E402
 from src.report import facts  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -518,7 +519,10 @@ def slide_map(prs, C, f, n):
     x0 = 9.55
     text(s, x0, y + 0.42, 3.2, 2.6,
          [{"line": 1.5,
-           "runs": [{"t": C["b_map"], "s": 12.5, "c": INK, "f": C["FB"]}]}])
+           "runs": [{"t": C["b_map"].format(
+               opp0=f"{f['opp_first']:.0%}", opp1=f"{f['opp_last']:.0%}",
+               own0=f"{f['own_first']:.0%}", own1=f"{f['own_last']:.0%}"),
+               "s": 12.5, "c": INK, "f": C["FB"]}]}])
     figure(s, C, x0, y + 2.20, 3.2, f"{f['short_opp']:.0%}", C["l_opp"],
            color=COBALT, size=34)
     figure(s, C, x0, y + 3.62, 3.2, f"{f['short_own']:.0%}", C["l_own"],
@@ -541,7 +545,9 @@ def slide_currency(prs, C, f, n):
 
 
 def slide_models(prs, C, f, n):
-    s, y = page(prs, C, C["k_models"], C["t_models"], n, sub=C["s_models"])
+    s, y = page(prs, C, C["k_models"], C["t_models"], n,
+                sub=C["s_models"].format(first=f["fit_first"], last=f["fit_last"],
+                                         val=VAL_SEASON, test=TEST_SEASON))
     ll = C["ll"]
     rows = [
         [C["m_conv"], C["m_conv_form"], C["m_conv_n"],
@@ -808,8 +814,8 @@ CONTENT_EN = {
                   "option taken was the best one available at the moment it was taken.",
     "f_question": [("15,545", "fourth downs in the reporting window, every one "
                               "graded against all three options"),
-                   ("387,695", "plays behind the win-probability model, fitted "
-                               "on ten seasons"),
+                   ("387,695", "plays behind the win-probability model: ten seasons, "
+                               "eight to fit, one to validate, one to test"),
                    ("113,400", "situations precomputed so the calculator on the "
                                "site answers instantly")],
 
@@ -820,20 +826,20 @@ CONTENT_EN = {
     "l_growth": "growth in the share of fourth downs\nteams went for, 2015 to 2024",
     "l_from_to": "share of fourth downs\ngone for",
     "n_behaviour": "The analytics argument was won somewhere around 2019. Then the "
-                   "movement stopped — the last four seasons sit inside two points "
-                   "of each other, which is where this project starts asking what "
-                   "is left on the table.",
+                   "movement stopped — the last four seasons sit within about two "
+                   "points of each other, which is where this project starts asking "
+                   "what is left on the table.",
 
     # 03
     "k_map": "THE MAP",
     "t_map": "Same one yard, opposite behaviour",
     "grid_cols": ["OPP 1–20", "OPP 21–40", "MIDFIELD", "OWN 21–40", "OWN 1–20"],
     "togo": "TO GO",
-    "grid_foot": "Share of fourth downs a team went for, 2015–2024, by yards to go "
+    "grid_foot": "Share of fourth downs a team went for, 2021–2024, by yards to go "
                  "and field position.",
-    "b_map": "Aggression is not spread evenly across the field. It is concentrated "
-             "almost entirely in the opponent's half — the decade of change barely "
-             "crossed midfield.",
+    "b_map": "Both halves of the field got braver over the decade — {opp0} to {opp1} "
+             "in the opponent's, {own0} to {own1} in a team's own. They are still far "
+             "apart.",
     "l_opp": "go rate on fourth-and-1\nin opponent territory",
     "l_own": "go rate on fourth-and-1\nfrom a team's own 21–40",
 
@@ -855,14 +861,14 @@ CONTENT_EN = {
         "The full landing distribution, not its average — each outcome weighted by "
         "how often a punt from this spot actually lands there.",
         "P(make) × the win probability of a three-point lead and a kickoff, plus "
-        "its complement × handing over at the spot of the snap.",
+        "its complement × handing over at the spot of the kick.",
     ],
 
     # 05
     "k_models": "THE MODELS",
     "t_models": "Four models, all fitted here",
-    "s_models": "Fitted on 2015–2024 with a strict season split — nothing is fitted "
-                "on the season it is scored against.",
+    "s_models": "Fitted on {first}–{last}, validated on {val}, tested on {test}. Every "
+                "score below is from the test season.",
     "m_head": ["MODEL", "FORM", "SAMPLE", "TEST SEASON"],
     "ll": "log loss",
     "m_conv": "Conversion", "m_conv_form":
@@ -923,7 +929,7 @@ CONTENT_EN = {
 
     # 09
     "k_margins": "THE HONEST ACCOUNTING",
-    "t_margins": "Most disagreements are coin flips",
+    "t_margins": "Nearly half the disagreements are coin flips",
     "bands": {"optimal": "Agreed", "under 1pp": "Under 1 pt",
               "1-3pp": "1 – 3 pts", "3-10pp": "3 – 10 pts",
               "over 10pp": "Over 10 pts"},
@@ -1020,7 +1026,7 @@ CONTENT_ZH = {
     "n_question": "要問的不是這一檔有沒有推進成功，而是在做決定的當下，"
                   "教練選的是不是三個選項裡最好的那一個。",
     "f_question": [("15,545", "評分區間內的第四檔，每一次都對三個選項全部估值"),
-                   ("387,695", "勝率模型背後的球數，以十個球季訓練"),
+                   ("387,695", "勝率模型背後的球數：十個球季，八季訓練、一季驗證、一季測試"),
                    ("113,400", "預先算好的情境，讓網站上的計算器即時回答")],
 
     # 02
@@ -1030,7 +1036,7 @@ CONTENT_ZH = {
     "l_growth": "2015 至 2024 年\n第四檔進攻比例的成長",
     "l_from_to": "第四檔選擇\n進攻的比例",
     "n_behaviour": "數據派的論戰大約在 2019 年就贏了，然後這股趨勢就停住——"
-                   "最近四個球季彼此相差不到兩個百分點。"
+                   "最近四個球季彼此只差兩個百分點左右。"
                    "這個專案正是從「那還剩下什麼沒被拿走」開始問起。",
 
     # 03
@@ -1038,9 +1044,9 @@ CONTENT_ZH = {
     "t_map": "同樣是一碼，行為完全相反",
     "grid_cols": ["敵區 1–20", "敵區 21–40", "中場", "自家 21–40", "自家 1–20"],
     "togo": "剩餘碼數",
-    "grid_foot": "2015–2024 年，依剩餘碼數與場上位置區分的第四檔進攻比例。",
-    "b_map": "積極度並非平均分布在球場上，而是幾乎全部集中在對手半場——"
-             "這十年的改變，幾乎沒有越過中線。",
+    "grid_foot": "2021–2024 年，依剩餘碼數與場上位置區分的第四檔進攻比例。",
+    "b_map": "這十年兩個半場都變得更敢打：對手半場從 {opp0} 升到 {opp1}，"
+             "自家半場從 {own0} 升到 {own1}，但兩邊仍然差很多。",
     "l_opp": "第四檔剩一碼、位於\n對手半場的進攻比例",
     "l_own": "第四檔剩一碼、位於\n自家 21–40 的進攻比例",
 
@@ -1060,15 +1066,15 @@ CONTENT_ZH = {
         "把球權交出去的勝率。",
         "用的是整個落點分布，不是它的平均——每個落點依「從這裡棄踢實際上"
         "多常落在那裡」加權。",
-        "射門成功率 × 領先三分並開球的勝率，加上失敗率 × 在開球點"
+        "射門成功率 × 領先三分並開球的勝率，加上失敗率 × 在射門的位置"
         "把球權交出去的勝率。",
     ],
 
     # 05
     "k_models": "模型",
     "t_models": "四個模型，全部自行訓練",
-    "s_models": "以 2015–2024 訓練，並嚴格依球季切分——"
-                "任何模型都不會在自己被評分的球季上訓練。",
+    "s_models": "以 {first}–{last} 訓練、{val} 驗證、{test} 測試，"
+                "下面的分數都來自測試球季。",
     "m_head": ["模型", "形式", "樣本", "測試球季表現"],
     "ll": "log loss",
     "m_conv": "推進成功", "m_conv_form": "以剩餘碼數、場上位置、檔數建立的樣條邏輯斯迴歸",
@@ -1121,7 +1127,7 @@ CONTENT_ZH = {
 
     # 09
     "k_margins": "誠實的帳",
-    "t_margins": "大多數的分歧其實是擲銅板",
+    "t_margins": "將近一半的分歧其實是擲銅板",
     "bands": {"optimal": "一致", "under 1pp": "不到 1 分",
               "1-3pp": "1 – 3 分", "3-10pp": "3 – 10 分",
               "over 10pp": "超過 10 分"},

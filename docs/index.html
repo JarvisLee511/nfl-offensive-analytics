@@ -2,27 +2,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fourth Down — what the model says, and what coaches do</title>
 <meta name="description" content="A win-probability model for every fourth down in the NFL,
-2021–2024, built from three components fitted on ten seasons of play-by-play. Coaches give up
-about 22 wins a season, and almost all of it is short yardage on their own side of the field.">
+2021–2024, built from three components fitted on play-by-play from 2015–2022. Coaches
+give up about 22 wins a season, and the largest single piece is short yardage on their own side
+of the field.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%23F4F1E7%22/><text y=%22.86em%22 x=%2250%22 text-anchor=%22middle%22 font-size=%2296%22 font-weight=%22900%22 font-family=%22Helvetica,Arial%22 fill=%22%231E3FFF%22>4</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
-/* Hallmark · macrostructure: Narrative Workflow · knobs: stages=7 numbered, divider=cobalt block
- *   carrying the stage numeral, reveal=none (the page is a document, not a demo), CTA=the
- *   calculator at stage 6 rather than a link · theme: pentagram · nav: none · footer: Ft1
- * Hallmark · pre-emit critique: P5 H5 E4 S5 R4 V5
- * Hallmark · contrast: pass (40-41), computed — cobalt #1E3FFF on cream #F4F1E7 is 5.79,
- *   cream on a cobalt block is 5.79, ink 16.35, muted 6.15, brick 5.07.
- * Hallmark · slop: pass (42-45) · honest: pass (46 — every figure is read out of outputs/ at
- *   build time, none typed into the template) · chrome: pass (47) · tokens: pass (48)
- *   · responsive: pass (49) · mobile: pass (34, 49, 50-57) · icons: pass (30)
- *
- * Why not the recipe I first picked: bloomberg-businessweek-turley says outright that it is for
- * editorial content and not for utility, and half this page is a calculator. Pentagram carries a
- * strong argument and a tool in the same voice, and its numbered colour blocks are what the
- * numbered-stage structure wanted anyway. One grotesque throughout, as the recipe requires.
+/* The page is a document, not a demo: numbered stages, each opened by a cobalt block carrying the
+ * numeral, and a working calculator at stage 6 where a call to action would go.
+ * Contrast, computed: cobalt #1E3FFF on cream #F4F1E7 is 5.79, cream on a cobalt block is 5.79,
+ * ink 16.35, muted 6.15, brick 5.07. One grotesque throughout.
  */
 :root {
   --color-cream:  #F4F1E7;
@@ -33,8 +24,8 @@ about 22 wins a season, and almost all of it is short yardage on their own side 
   --color-rule:   #D8D3C2;
   --color-hover:  #EBE7D9;   /* cream, one step down — the select's hover state */
 
-  /* One grotesque throughout, as the recipe requires. Schibsted Grotesk was the
-     first pick and was dropped after measuring it: its period carries a 48px
+  /* One grotesque throughout. Schibsted Grotesk was the first pick and was
+     dropped after measuring it: its period carries a 48px
      advance at 76px against Arial's 25px, so every full stop and comma on the
      page read as though a space had been typed before it. On a page where type
      is the only graphic that is not a detail. */
@@ -42,9 +33,9 @@ about 22 wins a season, and almost all of it is short yardage on their own side 
 
   --text-2xs: .6875rem; --text-xs: .8125rem; --text-s: .9375rem; --text-m: 1.0625rem;
   --text-l: 1.5rem; --text-xl: 2.25rem; --text-2xl: 3rem;
-  /* Pentagram wants the headline enormous; gate 44 wants the eyebrow, headline,
-     lede and byline all visible at 1280x800. This is the largest clamp that
-     satisfies both — three lines of display, with the lede still above the fold. */
+  /* The headline should be enormous, and the eyebrow, headline, lede and byline
+     should all be visible at 1280x800. This is the largest clamp that does both —
+     three lines of display, with the lede still above the fold. */
   --text-3xl: clamp(2.25rem, 6.5vw, 4.75rem);
 
   --space-2xs: .25rem; --space-xs: .5rem; --space-s: 1rem; --space-m: 1.5rem;
@@ -87,7 +78,8 @@ body {
 .topline dt { font-size: var(--text-2xs); font-weight: 500; letter-spacing: .14em;
   text-transform: uppercase; color: var(--color-muted); }
 .topline dd { font-size: var(--text-2xl); font-weight: 900; letter-spacing: -.04em; line-height: 1; }
-.topline .note { font-size: var(--text-xs); color: var(--color-muted); margin-block-start: var(--space-2xs); }
+.topline .note { font-size: var(--text-xs); font-weight: 400; letter-spacing: 0; line-height: 1.5;
+  color: var(--color-muted); margin-block-start: var(--space-2xs); }
 
 /* --- numbered stages: the divider is a cobalt block carrying the numeral --- */
 .stage { margin-block-start: var(--space-2xl); }
@@ -109,6 +101,7 @@ strong { font-weight: 700; }
 
 /* --- tables read as magazine spreads, not UI --- */
 .table-wrap { overflow-x: auto; margin-block-start: var(--space-m); }
+.table-wrap:focus-visible { outline: 2px solid var(--color-cobalt); outline-offset: 2px; }
 table { width: 100%; border-collapse: collapse; font-size: var(--text-s); }
 th, td { padding: var(--space-2xs) var(--space-xs); text-align: left;
   border-block-end: 1px solid var(--color-rule); white-space: nowrap; }
@@ -116,6 +109,7 @@ th { font-size: var(--text-2xs); font-weight: 500; letter-spacing: .1em;
   text-transform: uppercase; color: var(--color-muted); border-block-end-color: var(--color-ink); }
 td.num, th.num { text-align: right; }
 .bar { display: block; height: .7rem; background: var(--color-cobalt); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 caption { caption-side: bottom; text-align: left; font-size: var(--text-xs);
   color: var(--color-muted); padding-block-start: var(--space-xs); max-width: var(--measure); }
 
@@ -169,22 +163,23 @@ a:active { color: var(--color-brick); }
 
 <header class="masthead">
   <p class="masthead__meta">NFL &middot; 2021–2024 &middot; 15,545 fourth downs</p>
-  <h1>Coaches got braver.<br>Just not on <em>their own half</em>.</h1>
-  <p class="lede">Fourth-down aggression rose 61% in a decade. Almost none of it
-     reached the near side of midfield — and that is where a win-probability model says
-     the remaining money is.</p>
-  <p class="byline">Three probability models fitted on ten seasons of play-by-play
-     (2015–2024), wired to a win-probability model and run over every fourth down in
+  <h1>Coaches got braver.<br>Just not enough in <em>their own half</em>.</h1>
+  <p class="lede">Fourth-down aggression rose 61% in a decade, on both sides of midfield.
+     But with a yard or two to go in their own half, teams still go for it only
+     33% of the time, where a win-probability model says 87%.</p>
+  <p class="byline">Three probability models fitted on play-by-play from 2015–2022,
+     wired to a win-probability model and run over every fourth down in
      2021–2024. <a href="https://github.com/JarvisLee511/nfl-offensive-analytics">Method, code and the numbers behind every figure</a>.</p>
 </header>
 
+<main>
 <dl class="topline">
   <div><dt>Coach and model agree</dt><dd>65%</dd>
-    <p class="note">on 15,545 decisions</p></div>
+    <dd class="note">on 15,545 decisions</dd></div>
   <div><dt>Win probability given up</dt><dd>22</dd>
-    <p class="note">wins a season across the league, 0.69 per team</p></div>
-  <div><dt>Of the disagreements</dt><dd>16%</dd>
-    <p class="note">are worth under one point — a coin flip, not a mistake</p></div>
+    <dd class="note">wins a season across the league, 0.69 per team</dd></div>
+  <div><dt>Too close to call</dt><dd>16%</dd>
+    <dd class="note">of decisions are disagreements worth under one point — a coin flip, not a mistake</dd></div>
 </dl>
 
 <hr class="hairline">
@@ -196,15 +191,17 @@ a:active { color: var(--color-brick); }
     <h2>A decade of getting braver, and where it stopped</h2>
     <p>Between 2015 and 2024 the share of fourth downs
               a team went for rose from 12.4% to 20.0% — a
-              61% increase. It stopped rising around 2020.</p>
-              <p>The aggression is not spread evenly across the field. On fourth-and-1 teams go
-              <strong>1%</strong> of the time inside the opponent's 40 and
-              <strong>0%</strong> from their own 21-40. Same distance, same
+              61% increase. It stopped rising around 2020. Both sides of midfield
+              moved: from 20.1% to 29.3% in the opponent's half, and
+              from 6.3% to 10.9% in a team's own.</p>
+              <p>The two halves are still far apart. On fourth-and-1 in 2021–2024
+              teams went <strong>84%</strong> of the time from the opponent's 21-40
+              and <strong>39%</strong> from their own 21-40. Same distance, same
               one yard, opposite behaviour. Everything below is an attempt to find out which of
               those two numbers is wrong.</p>
-              <div class="table-wrap"><table>
+              <div class="table-wrap" role="region" aria-label="Go-for-it rate by season"><table>
                 <thead><tr><th>Season</th><th class="num">Fourth downs</th>
-                  <th class="num">Went for it</th><th></th></tr></thead>
+                  <th class="num">Went for it</th><th><span class="sr">The same rate as a bar</span></th></tr></thead>
                 <tbody><tr><td>2015</td><td class="num">3,814</td><td class="num">12.4%</td><td><span class="bar" style="width:49.7%"></span></td></tr><tr><td>2016</td><td class="num">3,726</td><td class="num">12.8%</td><td><span class="bar" style="width:51.1%"></span></td></tr><tr><td>2017</td><td class="num">3,860</td><td class="num">12.5%</td><td><span class="bar" style="width:49.8%"></span></td></tr><tr><td>2018</td><td class="num">3,604</td><td class="num">14.8%</td><td><span class="bar" style="width:59.4%"></span></td></tr><tr><td>2019</td><td class="num">3,649</td><td class="num">16.3%</td><td><span class="bar" style="width:65.0%"></span></td></tr><tr><td>2020</td><td class="num">3,412</td><td class="num">19.2%</td><td><span class="bar" style="width:76.7%"></span></td></tr><tr><td>2021</td><td class="num">3,790</td><td class="num">20.9%</td><td><span class="bar" style="width:83.5%"></span></td></tr><tr><td>2022</td><td class="num">3,902</td><td class="num">18.8%</td><td><span class="bar" style="width:75.3%"></span></td></tr><tr><td>2023</td><td class="num">4,035</td><td class="num">19.6%</td><td><span class="bar" style="width:78.5%"></span></td></tr><tr><td>2024</td><td class="num">3,818</td><td class="num">20.0%</td><td><span class="bar" style="width:80.0%"></span></td></tr></tbody>
                 <caption>Regular season only. Bars are scaled to 25%.</caption>
               </table></div>
@@ -216,8 +213,8 @@ a:active { color: var(--color-brick); }
   <div class="stage__body">
     <h2>How often a team actually converts</h2>
     <p>A logistic model on splines in yards-to-go and field position, fitted on
-              every third- and fourth-down run or pass since 2015. Test-season log
-              loss 0.6138, AUC 0.702.</p>
+              every third- and fourth-down run or pass from 2015 to 2022.
+              Test-season log loss 0.6138, AUC 0.702.</p>
               <p>Third downs are in the sample on purpose. Coaches choose which fourth downs to
               go for, so a model fitted on those alone risks learning <em>conversion rate given a
               coach liked the look</em>. The raw numbers seem to confirm the worry: fourth-down
@@ -237,17 +234,17 @@ a:active { color: var(--color-brick); }
     <h2>The kick, and where the punt lands</h2>
     <p>Field goals: a spline logistic in kick distance with older seasons
               down-weighted, because the target is not stationary. Attempts from 51-60 yards went
-              from 61.5% in 2015-2019 to 70.0% in 2023-2024 while everything inside 30 yards sat
-              flat. Test log loss 0.3776.</p>
+              from 61.5% in 2015-2019 to 70.0% in 2023-2024 while
+              everything inside 30 yards sat flat. Test log loss 0.3776.</p>
               <p>It still under-predicts by 1.3 points on the test season, and the
               miss is concentrated at long range — so the engine will be biased <em>against</em>
               the 50-yard attempt. That bias runs in the same direction as this page's
               conclusion, which is exactly why it gets tested rather than mentioned: see 7.0.</p>
               <p>Punts are not a number but a distribution. The engine needs the spread as well as
               the mean because win probability bends sharply near both goal lines, and the outcome
-              has a genuine lump in it — a touchback and a fair catch both put the ball on the
-              receiving team's 20. Modelled as a kernel-weighted empirical distribution in net
-              yards, with the touchback carried as its own point mass.</p>
+              has a genuine lump in it — a touchback puts the ball on the receiving team's 20
+              wherever the punt was struck. Modelled as a kernel-weighted empirical distribution
+              in net yards, with the touchback carried as its own point mass.</p>
   </div>
   
 </section><section class="stage">
@@ -260,12 +257,12 @@ a:active { color: var(--color-brick); }
               expected points says take the field goal; win probability says a field goal leaves
               you needing two scores in two minutes.</p>
               <p>So every branch is valued in win probability, from a monotone gradient-boosted
-              model fitted on 2015–2024. Test log loss
+              model fitted on 2015–2022. Test log loss
               0.4688 against 0.6915 for a home-field-only baseline, AUC
               0.845.</p>
-              <p class="muted">The honest sample size is not the 388,000 plays it was fitted on.
-              Every play in a game shares one label, so the effective sample is closer to the
-              number of games — about 272 a season. Model selection was done with grouped
+              <p class="muted">The honest sample size is not the 308,000 plays
+              it was fitted on. Every play in a game shares one label, so the effective sample is
+              closer to the number of games, 2,070. Model selection was done with grouped
               cross-validation on game id for that reason, and every interval quoted here is a
               game-level bootstrap.</p>
   </div>
@@ -310,7 +307,7 @@ a:active { color: var(--color-brick); }
     <div class="field"><label for="clock">Clock</label><select id="clock"></select></div>
   </div>
   <div class="calc__out">
-    <p class="verdict" id="verdict">Loading the surface&hellip;</p>
+    <p class="verdict" id="verdict" aria-live="polite">Loading the surface&hellip;</p>
     <div class="bars" id="bars"></div>
   </div>
 </div>
@@ -323,13 +320,14 @@ a:active { color: var(--color-brick); }
               the model agrees with the coach 65% of the time. The disagreements
               total <strong>22 wins a season across the league</strong>,
               or 0.69 per team.</p>
-              <p>Almost all of it sits in one place. On <strong>1-2 to go from
-              own 21-40</strong> — 682 decisions — coaches go
-              24% of the time and the model says
-              88%. That single cell is worth
-              2.40 wins a season. It is the same asymmetry stage 1.0
-              opened with, and the model's answer is that the near-side number is the wrong one.</p>
-              <div class="table-wrap"><table>
+              <p>The largest single piece is short yardage on the near side of midfield. On
+              <strong>1-2 to go from own 21-40</strong> —
+              682 decisions — coaches go 24% of the time and
+              the model says 88%. That one cell is worth
+              2.40 wins a season, 11% of the total. It is
+              the same asymmetry stage 1.0 opened with, and the model's answer is that the near-side
+              number is the wrong one.</p>
+              <div class="table-wrap" role="region" aria-label="Where the disagreements are"><table>
                 <thead><tr><th>Distance</th><th>Spot</th><th class="num">n</th>
                   <th class="num">Coach goes</th><th class="num">Model says go</th>
                   <th class="num">Wins / season</th></tr></thead>
@@ -344,7 +342,7 @@ a:active { color: var(--color-brick); }
               disagreements are worth very little: 16% of all decisions are
               disagreements worth under a single point of win probability, and only
               6% are worth more than three.</p>
-              <div class="table-wrap"><table>
+              <div class="table-wrap" role="region" aria-label="How much each decision gave up"><table>
                 <thead><tr><th>Win probability given up</th><th class="num">Decisions</th>
                   <th class="num">Share</th></tr></thead>
                 <tbody><tr><td>optimal</td><td class="num">10,097</td><td class="num">65.0%</td></tr><tr><td>under 1pp</td><td class="num">2,430</td><td class="num">15.6%</td></tr><tr><td>1-3pp</td><td class="num">2,113</td><td class="num">13.6%</td></tr><tr><td>3-10pp</td><td class="num">897</td><td class="num">5.8%</td></tr><tr><td>over 10pp</td><td class="num">8</td><td class="num">0.1%</td></tr></tbody>
@@ -354,10 +352,16 @@ a:active { color: var(--color-brick); }
               <p>The field-goal model is known to under-rate long attempts, which biases the
               engine toward going for it — the direction of this page's conclusion. Re-grading with
               every field goal handed an extra 8 points of make probability, far
-              more than the measured error, moves the share of go recommendations from
+              more than the average error in stage 3.0, moves the share of go recommendations from
               45.3% to 43.0% and leaves
               36% of the field goals coaches actually kicked still called as
               go. The conclusion is not an artefact of that bias.</p>
+              <p>The other way to flatter a model is to grade it on seasons it has seen. These were
+              fitted on 2015–2022, so the first two graded seasons are not new to
+              them. In 2021–2022 the disagreements are worth 23.1 wins a season
+              and the model agrees with the coach 64% of the time. In
+              2023–2024, which no model was fitted on, it is 21.3 wins and
+              66%. The finding does not come from the overlap.</p>
 
               <h3>The league table is softer than it looks</h3>
               <p>A team-season is only a few dozen live fourth downs, so these totals carry real
@@ -366,20 +370,23 @@ a:active { color: var(--color-brick); }
               least conservative teams do separate — but of the 496
               pairs of teams, 429 have overlapping intervals. This table
               supports "these four teams differ from those four", not a ranking.</p>
-              <div class="table-wrap"><table>
+              <div class="table-wrap" role="region" aria-label="Most and least conservative teams"><table>
                 <thead><tr><th>Team</th><th class="num">Wins / season</th>
                   <th class="num">95% interval</th></tr></thead>
                 <tbody><tr><td>PIT</td><td class="num">0.99</td><td class="num muted">[0.81, 1.19]</td></tr><tr><td>NE</td><td class="num">0.91</td><td class="num muted">[0.72, 1.12]</td></tr><tr><td>NYG</td><td class="num">0.89</td><td class="num muted">[0.72, 1.06]</td></tr><tr><td>LV</td><td class="num">0.88</td><td class="num muted">[0.72, 1.05]</td></tr><tr><td>DEN</td><td class="num">0.85</td><td class="num muted">[0.65, 1.05]</td></tr><tr><td>DAL</td><td class="num">0.55</td><td class="num muted">[0.44, 0.66]</td></tr><tr><td>ARI</td><td class="num">0.54</td><td class="num muted">[0.43, 0.67]</td></tr><tr><td>GB</td><td class="num">0.48</td><td class="num muted">[0.36, 0.61]</td></tr><tr><td>BUF</td><td class="num">0.43</td><td class="num muted">[0.33, 0.54]</td></tr><tr><td>PHI</td><td class="num">0.43</td><td class="num muted">[0.33, 0.52]</td></tr></tbody>
-                <caption>Top five and bottom five. Bootstrap over decisions, 2,000 resamples.</caption>
+                <caption>Top five and bottom five. Bootstrap over games, 2,000 resamples.</caption>
               </table></div>
   </div>
   
 </section>
+</main>
 
 <footer>
   Play-by-play from <a href="https://github.com/nflverse">nflverse</a>, regular season only.
-  Models fitted on 2015–2024 and graded on 2021–2024; nothing is fitted on the season
-  it is scored against. nflverse ships its own win-probability and expected-points columns —
+  Models fitted on 2015–2022, validated on 2023 and tested on 2024: every
+  test score quoted above is from 2024. The graded window, 2021–2024, overlaps the fit in its
+  first two seasons, and stage 7.0 gives the result on each side of that line.
+  nflverse ships its own win-probability and expected-points columns —
   they are excluded from the fitting here on purpose, so the three component models and the
   win-probability model are this project's own. Built by Che-Wei (Jarvis) Lee &middot;
   <a href="https://github.com/JarvisLee511/nfl-offensive-analytics">source</a> &middot; <a href="dashboard.html">the volume-and-efficiency
@@ -391,27 +398,41 @@ a:active { color: var(--color-brick); }
 const META_URL = "data/surface.json", BIN_URL = "data/surface.bin";
 const el = (id) => document.getElementById(id);
 
-Promise.all([fetch(META_URL).then(r => r.json()),
-             fetch(BIN_URL).then(r => r.arrayBuffer())])
-  .then(([meta, buf]) => setup(meta, new Uint8Array(buf)));
+const load = (url, as) => fetch(url).then(r => {
+  if (!r.ok) throw new Error(`${url} ${r.status}`);
+  return r[as]();
+});
+Promise.all([load(META_URL, "json"), load(BIN_URL, "arrayBuffer")])
+  .then(([meta, buf]) => setup(meta, new Uint8Array(buf)), () => {
+    el("verdict").innerHTML = `The lookup did not load<small>Refresh the page to try again.</small>`;
+  });
+
+// A table that scrolls sideways has to be reachable from the keyboard.
+const wraps = document.querySelectorAll(".table-wrap");
+const reach = () => wraps.forEach(w => {
+  if (w.scrollWidth > w.clientWidth + 1) w.tabIndex = 0; else w.removeAttribute("tabindex");
+});
+reach();
+addEventListener("resize", reach);
 
 function setup(meta, blob) {
   const [nD, nY, nS, nT] = meta.shape;
   const plane = nD * nY * nS * nT;
   const at = (p, d, y, s, t) => blob[p * plane + ((d * nY + y) * nS + s) * nT + t];
 
-  const fill = (id, values, label) => {
+  const fill = (id, values, label, keep = () => true) => {
     el(id).innerHTML = values.map((v, i) =>
-      `<option value="${i}">${label(v)}</option>`).join("");
+      keep(v) ? `<option value="${i}">${label(v)}</option>` : "").join("");
   };
   fill("togo", meta.ydstogo, v => `${v} to go`);
-  fill("yard", meta.yardline_100, v => v <= 50 ? `opponent ${v}` : `own ${100 - v}`);
+  fill("yard", meta.yardline_100,
+       v => v === 50 ? "midfield" : v < 50 ? `opponent ${v}` : `own ${100 - v}`);
   fill("score", meta.score_differential,
        v => v === 0 ? "tied" : (v > 0 ? `up ${v}` : `down ${-v}`));
   fill("clock", meta.game_seconds_remaining, v => {
     const m = Math.floor(v / 60);
     return v >= 1800 ? `${Math.round(v / 60)} min left (1st half)` : `${m} min left`;
-  });
+  }, v => v >= 120);          // timeouts are fixed, so the last two minutes stay out
 
   // a live-ish default: fourth and one from your own 32, tied, mid-game
   el("togo").value = meta.ydstogo.indexOf(1);

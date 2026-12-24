@@ -31,7 +31,7 @@ import json
 import numpy as np
 import pandas as pd
 
-from src.config import DATA, OUTPUTS
+from src.config import DATA, OUTPUTS, TEAM_BOOTSTRAP_DRAWS
 from src.decision import (
     FG_SNAP_BACK,
     KICKOFF_TOUCHBACK_YARDLINE,
@@ -251,7 +251,8 @@ def main() -> None:
     margins(graded).to_csv(OUTPUTS / "grade_margins.csv", index=False)
 
 
-def by_team(graded: pd.DataFrame, *, draws: int = 2000, seed: int = 7) -> pd.DataFrame:
+def by_team(graded: pd.DataFrame, *, draws: int = TEAM_BOOTSTRAP_DRAWS,
+            seed: int = 7) -> pd.DataFrame:
     """Win probability given up per team per season, with a game-level interval.
 
     The interval resamples *games*, not decisions. Every fourth down in a game
